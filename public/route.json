@@ -13,7 +13,7 @@
         "sedan_m": 1100,
         "sedan_l": 1200,
         "suv": 1400,
-        "van": 2000
+        "van": 1800
       }
     },
     {
@@ -29,7 +29,7 @@
         "sedan_m": 1500,
         "sedan_l": 1700,
         "suv": 1800,
-        "van": 2200
+        "van": 2100
       }
     },
     {
@@ -57,11 +57,11 @@
       "group": "Pattaya Routes",
       "groupIcon": "🏖️",
       "prices": {
-        "sedan_s": 2900,
+        "sedan_s": 2700,
         "sedan_m": 3100,
         "sedan_l": 3300,
         "suv": 3500,
-        "van": 4200
+        "van": 4000
       }
     },
     {
@@ -73,11 +73,11 @@
       "group": "Bangkok (BKK) Routes",
       "groupIcon": "✈️",
       "prices": {
-        "sedan_s": 1900,
+        "sedan_s": 1800,
         "sedan_m": 2100,
         "sedan_l": 2300,
         "suv": 2500,
-        "van": 3200
+        "van": 3000
       }
     },
     {
@@ -125,7 +125,7 @@
         "sedan_m": 800,
         "sedan_l": 900,
         "suv": 900,
-        "van": 1400
+        "van": 1200
       }
     },
     {
@@ -141,7 +141,7 @@
         "sedan_m": 800,
         "sedan_l": 900,
         "suv": 900,
-        "van": 1400
+        "van": 1200
       }
     }
   ]
