@@ -143,6 +143,22 @@
         "suv": 900,
         "van": 1200
       }
+    },
+    {
+      "id": "bkk_city_kanchanaburi",
+      "from": "Bangkok City",
+      "to": "Kanchanaburi",
+      "fromTag": "Hotel/Area",
+      "toTag": "",
+      "group": "Bangkok City Routes",
+      "groupIcon": "🏙️",
+      "prices": {
+        "sedan_s": 2500,
+        "sedan_m": 2700,
+        "sedan_l": 3000,
+        "suv": 3000,
+        "van": "On request"
+      }
     }
   ]
 }

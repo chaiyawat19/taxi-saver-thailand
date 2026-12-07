@@ -12,8 +12,8 @@ const CONTACT_EMAIL = "Taxisaverthailand@gmail.com";
 
 // ── Types ───────────────────────────────────────────────────────────────────
 type PickupKey = "don_mueang" | "suvarnabhumi" | "upcountry" | "hotel_bkk";
-type DropoffKey = "don_mueang" | "suvarnabhumi" | "hotel_bkk" | "bkk_area" | "pattaya" | "hua_hin";
-type UpcountryCity = "pattaya" | "hua_hin";
+type DropoffKey = "don_mueang" | "suvarnabhumi" | "hotel_bkk" | "bkk_area" | "pattaya" | "hua_hin" | "kanchanaburi";
+type UpcountryCity = "pattaya" | "hua_hin" | "kanchanaburi";
 type VehicleType = "sedan_s" | "sedan_m" | "sedan_l" | "suv" | "van";
 type DriverType = "general" | "women";
 
@@ -46,13 +46,14 @@ const PICKUP_KEYS: PickupKey[] = ["don_mueang", "suvarnabhumi", "upcountry", "ho
 const UPCOUNTRY_CITIES: { id: UpcountryCity; name: string }[] = [
   { id: "pattaya", name: "Pattaya" },
   { id: "hua_hin", name: "Hua Hin" },
+  { id: "kanchanaburi", name: "Kanchanaburi" },
 ];
 
 const DROPOFF_MAP: Record<PickupKey, DropoffKey[]> = {
   don_mueang: ["hotel_bkk", "pattaya", "hua_hin"],
   suvarnabhumi: ["hotel_bkk", "pattaya", "hua_hin"],
   upcountry: ["bkk_area", "don_mueang", "suvarnabhumi"],
-  hotel_bkk: ["pattaya", "hua_hin"],
+  hotel_bkk: ["pattaya", "hua_hin", "kanchanaburi"],
 };
 
 const DROPOFF_NEEDS_ADDRESS: Record<DropoffKey, boolean> = {
@@ -62,16 +63,18 @@ const DROPOFF_NEEDS_ADDRESS: Record<DropoffKey, boolean> = {
   bkk_area: true,
   pattaya: true,
   hua_hin: true,
+  kanchanaburi: true,
 };
 
 const LOCATION_TEXT: Record<string, { th: { name: string; desc: string }; en: { name: string; desc: string } }> = {
   don_mueang: { th: { name: "สนามบินดอนเมือง", desc: "สนามบินดอนเมือง (DMK)" }, en: { name: "Don Mueang Airport", desc: "International Airport (DMK)" } },
   suvarnabhumi: { th: { name: "สนามบินสุวรรณภูมิ", desc: "สนามบินสุวรรณภูมิ (BKK)" }, en: { name: "Suvarnabhumi Airport", desc: "International Airport (BKK)" } },
-  upcountry: { th: { name: "ต่างจังหวัด", desc: "พัทยา · หัวหิน" }, en: { name: "Upcountry", desc: "Pattaya · Hua Hin" } },
+  upcountry: { th: { name: "ต่างจังหวัด", desc: "พัทยา · หัวหิน · กาญจนบุรี" }, en: { name: "Upcountry", desc: "Pattaya · Hua Hin · Kanchanaburi" } },
   hotel_bkk: { th: { name: "กรุงเทพฯ (ตัวเมือง)", desc: "ระบุชื่อโรงแรมหรือสถานที่ส่ง" }, en: { name: "Bangkok City", desc: "Any hotel or location in Bangkok" } },
   bkk_area: { th: { name: "กรุงเทพฯ (ตัวเมือง)", desc: "โรงแรมหรือสถานที่ส่งในกรุงเทพฯ" }, en: { name: "Bangkok Area", desc: "Hotel or area in Bangkok" } },
   pattaya: { th: { name: "พัทยา", desc: "โรงแรมหรือสถานที่ส่งในพัทยา" }, en: { name: "Pattaya", desc: "Hotel or address in Pattaya" } },
   hua_hin: { th: { name: "หัวหิน", desc: "โรงแรมหรือสถานที่ส่งในหัวหิน" }, en: { name: "Hua Hin", desc: "Hotel or address in Hua Hin" } },
+  kanchanaburi: { th: { name: "กาญจนบุรี", desc: "โรงแรมหรือสถานที่ส่งในกาญจนบุรี" }, en: { name: "Kanchanaburi", desc: "Hotel or address in Kanchanaburi" } },
 };
 
 const DRIVER_TYPES: { id: DriverType; nameTh: string; nameEn: string; descTh: string; descEn: string }[] = [
@@ -122,9 +125,10 @@ type RouteKey =
   | "dmk_huahin"
   | "bkk_city_huahin"
   | "dmk_bkk_city"
-  | "bkk_airport_city";
+  | "bkk_airport_city"
+  | "bkk_city_kanchanaburi";
 
-const ROUTE_PRICES: Record<VehicleType, Record<RouteKey, number>> = {} as any;
+const ROUTE_PRICES: Record<VehicleType, Record<RouteKey, number | string>> = {} as any;
 const ROUTE_LABELS: Record<RouteKey, { from: string; to: string }> = {} as any;
 
 routeData.routes.forEach((r: any) => {
@@ -148,6 +152,10 @@ function getRouteKey(pickup: string | null, dropoff: string | null): RouteKey | 
   if ((p === "upcountry" && d === "don_mueang") || (p === "don_mueang" && d === "pattaya")) return "pattaya_dmk";
   if ((p === "upcountry" && (d === "hotel_bkk" || d === "bkk_area")) || (p === "hotel_bkk" && d === "pattaya")) return "pattaya_bkk_city";
 
+  if ((p === "upcountry_kanchanaburi" && (d === "hotel_bkk" || d === "bkk_area")) || ((p === "hotel_bkk" || p === "bkk_area") && d === "kanchanaburi")) {
+    return "bkk_city_kanchanaburi";
+  }
+
   if (d === "hua_hin" || p === "upcountry") {
     if (p === "suvarnabhumi" && d === "hua_hin") return "bkk_airport_huahin";
     if (p === "don_mueang" && d === "hua_hin") return "dmk_huahin";
@@ -161,11 +169,20 @@ function getRouteKey(pickup: string | null, dropoff: string | null): RouteKey | 
   return null;
 }
 
-function getPrice(pickup: string | null, dropoff: string | null, pickupCity: string | null, vehicle: VehicleType): { routeKey: RouteKey; price: number } | null {
-  const key = getRouteKey(pickup === "upcountry" && pickupCity === "hua_hin" ? "upcountry_huahin" : pickup, dropoff);
-  if (!key || !ROUTE_PRICES[vehicle]?.[key]) return null;
+function getPrice(pickup: string | null, dropoff: string | null, pickupCity: string | null, vehicle: VehicleType): { routeKey: RouteKey; price: number | string } | null {
+  const effectivePickup =
+    pickup === "upcountry" && pickupCity === "hua_hin"
+      ? "upcountry_huahin"
+      : pickup === "upcountry" && pickupCity === "kanchanaburi"
+        ? "upcountry_kanchanaburi"
+        : pickup;
+  const key = getRouteKey(effectivePickup, dropoff);
+  if (!key || ROUTE_PRICES[vehicle]?.[key] === undefined) return null;
   return { routeKey: key, price: ROUTE_PRICES[vehicle][key] };
 }
+
+const formatPrice = (price: number | string) =>
+  typeof price === "number" ? `฿${price.toLocaleString()}` : price;
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 const inputCls = (err?: string) =>
@@ -342,7 +359,14 @@ export default function BookingForm() {
   // ── Labels & derived names ────────────────────────────────────────────────
   const locName = (id: string | null) => (id ? LOCATION_TEXT[id]?.[language === "th" ? "th" : "en"]?.name || id : "");
   const locDesc = (id: string | null) => (id ? LOCATION_TEXT[id]?.[language === "th" ? "th" : "en"]?.desc || "" : "");
-  const cityName = (id: UpcountryCity | null) => (id === "pattaya" ? (language === "th" ? "พัทยา" : "Pattaya") : id === "hua_hin" ? (language === "th" ? "หัวหิน" : "Hua Hin") : "");
+  const cityName = (id: UpcountryCity | null) =>
+    id === "pattaya"
+      ? (language === "th" ? "พัทยา" : "Pattaya")
+      : id === "hua_hin"
+        ? (language === "th" ? "หัวหิน" : "Hua Hin")
+        : id === "kanchanaburi"
+          ? (language === "th" ? "กาญจนบุรี" : "Kanchanaburi")
+          : "";
 
   const pickupLabel = (() => {
     if (!form.pickupRegion) return "";
@@ -381,7 +405,9 @@ export default function BookingForm() {
 
     const priceResult = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, form.vehicleType);
     const priceStr = priceResult
-      ? `฿${priceResult.price.toLocaleString()} (${ROUTE_LABELS[priceResult.routeKey].from} → ${ROUTE_LABELS[priceResult.routeKey].to}${isTh ? " รวมค่าทางด่วนทั้งหมด" : ", all tolls included"})`
+      ? typeof priceResult.price === "number"
+        ? `฿${priceResult.price.toLocaleString()} (${ROUTE_LABELS[priceResult.routeKey].from} → ${ROUTE_LABELS[priceResult.routeKey].to}${isTh ? " รวมค่าทางด่วนทั้งหมด" : ", all tolls included"})`
+        : `${priceResult.price} (${ROUTE_LABELS[priceResult.routeKey].from} → ${ROUTE_LABELS[priceResult.routeKey].to})`
       : (isTh ? "จะยืนยันภายหลัง" : "To be confirmed");
 
     if (isTh) {
@@ -602,11 +628,11 @@ export default function BookingForm() {
       {form.pickupRegion === "upcountry" && (
         <div className="space-y-2 pt-1">
           <p className="text-base font-semibold text-slate-700">{language === "th" ? "เมืองต้นทาง?" : "Which city?"}</p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {UPCOUNTRY_CITIES.map(c => {
               const selected = form.pickupUpcountryCity === c.id;
               return (
-                <button key={c.id} type="button" onClick={() => set("pickupUpcountryCity", c.id)}
+                <button key={c.id} type="button" onClick={() => setMany({ pickupUpcountryCity: c.id, dropoffRegion: null, dropoffAddress: "" })}
                   className={`flex flex-col items-center justify-center p-3.5 rounded-xl border text-center transition-all cursor-pointer ${selected ? "bg-blue-50/50 border-[#3668FF] shadow-[0_0_12px_rgba(54,104,255,0.08)] text-[#3668FF]" : "bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50"}`}>
                   <span className="text-sm font-bold">{cityName(c.id)}</span>
                 </button>
@@ -632,7 +658,11 @@ export default function BookingForm() {
   );
 
   // ── Step 2: Drop-off Location ─────────────────────────────────────────────
-  const dropoffKeys: DropoffKey[] = form.pickupRegion ? DROPOFF_MAP[form.pickupRegion] : [];
+  const dropoffKeys: DropoffKey[] = form.pickupRegion
+    ? form.pickupRegion === "upcountry" && form.pickupUpcountryCity === "kanchanaburi"
+      ? ["bkk_area"]
+      : DROPOFF_MAP[form.pickupRegion]
+    : [];
   const renderStep2 = () => (
     <div className="space-y-4">
       <p className="text-base text-slate-600">{language === "th" ? "คุณต้องการให้รถไปส่งที่ไหน?" : "Where is your destination?"}</p>
@@ -686,8 +716,14 @@ export default function BookingForm() {
                   <div className={`text-xs mt-0.5 ${isSelected ? "text-[#3668FF]/70" : "text-slate-400"}`}>{language === "th" ? cat.capTh : cat.capEn}</div>
                 </div>
                 {priceResult && (
-                  <div className={`mt-1 px-3 py-1 rounded-full text-sm font-black shadow-sm border transition-all ${isSelected ? "bg-[#3668FF] text-white border-transparent" : "bg-emerald-50 text-emerald-700 border-emerald-200"}`}>
-                    ฿{priceResult.price.toLocaleString()}
+                  <div className={`mt-1 px-3 py-1 rounded-full text-sm font-black shadow-sm border transition-all ${
+                    isSelected
+                      ? "bg-[#3668FF] text-white border-transparent"
+                      : typeof priceResult.price === "number"
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                        : "bg-amber-50 text-amber-700 border-amber-200"
+                  }`}>
+                    {formatPrice(priceResult.price)}
                   </div>
                 )}
                 <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-all ${isSelected ? "border-[#3668FF] bg-[#3668FF]" : "border-slate-300"}`}>
@@ -709,7 +745,7 @@ export default function BookingForm() {
                     className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border text-center transition-all cursor-pointer ${isSelected ? "bg-white border-[#3668FF] shadow-[0_0_12px_rgba(54,104,255,0.12)]" : "bg-white border-slate-200 hover:border-slate-300"}`}>
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm ${isSelected ? "bg-[#3668FF] text-white" : "bg-slate-100 text-slate-600"}`}>{s.label}</div>
                     <div className={`text-xs font-semibold ${isSelected ? "text-[#3668FF]" : "text-slate-600"}`}>{language === "th" ? s.descTh : s.descEn}</div>
-                    {priceResult && <div className="text-xs sm:text-sm font-bold text-emerald-700">฿{priceResult.price.toLocaleString()}</div>}
+                    {priceResult && <div className="text-xs sm:text-sm font-bold text-emerald-700">{formatPrice(priceResult.price)}</div>}
                   </button>
                 );
               })}
@@ -803,8 +839,17 @@ export default function BookingForm() {
                 <p className="text-slate-500 text-sm">{language === "th" ? "ประเภทรถ: " : "Vehicle: "}<span className="font-bold text-slate-700">{form.vehicleType.toUpperCase()}</span></p>
               </div>
               <div className="text-right flex-shrink-0">
-                <p className="text-3xl font-black text-[#3668FF]">฿{priceResult.price.toLocaleString()}</p>
-                <p className="text-xs text-slate-400">{language === "th" ? "รวมค่าทางด่วนแล้ว" : "All tolls included"}</p>
+                {typeof priceResult.price === "number" ? (
+                  <>
+                    <p className="text-3xl font-black text-[#3668FF]">฿{priceResult.price.toLocaleString()}</p>
+                    <p className="text-xs text-slate-400">{language === "th" ? "รวมค่าทางด่วนแล้ว" : "All tolls included"}</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-2xl font-black text-amber-600">{priceResult.price}</p>
+                    <p className="text-xs text-slate-400">{language === "th" ? "ทีมงานจะแจ้งราคาทางแชท/อีเมล" : "Price confirmed by our team"}</p>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -960,7 +1005,7 @@ export default function BookingForm() {
                         return p ? (
                           <div className="flex justify-between items-center">
                             <span className="text-slate-400 font-semibold uppercase tracking-wider text-xs">{language === "th" ? "ราคาประเมิน" : "Est. Price"}</span>
-                            <span className="font-extrabold text-[#3668FF] text-sm">฿{p.price.toLocaleString()}</span>
+                            <span className={`font-extrabold text-sm ${typeof p.price === "number" ? "text-[#3668FF]" : "text-amber-600"}`}>{formatPrice(p.price)}</span>
                           </div>
                         ) : null;
                       })()}

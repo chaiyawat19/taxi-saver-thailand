@@ -27,7 +27,7 @@ interface RouteItem {
   toTag?: string;
   group: string;
   groupIcon: string;
-  prices: Record<VehicleId, number>;
+  prices: Record<VehicleId, number | string>;
 }
 
 const getGroupInfo = (fromLocation: string): { group: string; groupIcon: string } => {
@@ -47,6 +47,9 @@ const getGroupInfo = (fromLocation: string): { group: string; groupIcon: string 
   if (locLower.includes("hua hin")) {
     return { group: "Hua Hin Routes", groupIcon: "" };
   }
+  if (locLower.includes("kanchanaburi")) {
+    return { group: "Kanchanaburi Routes", groupIcon: "" };
+  }
   return { group: "Other Routes", groupIcon: "" };
 };
 
@@ -60,6 +63,7 @@ const TH_LOCATION: Record<string, string> = {
   "Bangkok City": "ตัวเมืองกรุงเทพ",
   "Bangkok Area": "เขตกรุงเทพฯ",
   "Hua Hin": "หัวหิน",
+  "Kanchanaburi": "กาญจนบุรี",
 };
 const thLoc = (name: string) => TH_LOCATION[name] ?? name;
 
@@ -109,6 +113,7 @@ const PREFERRED_GROUP_ORDER = [
   "Bangkok City Routes",
   "Pattaya Routes",
   "Hua Hin Routes",
+  "Kanchanaburi Routes",
 ];
 
 const ROUTE_GROUPS = PREFERRED_GROUP_ORDER
@@ -135,6 +140,7 @@ const LOCATIONS = [
   { id: "Don Mueang Airport", label: "Don Mueang Airport (DMK) / สนามบินดอนเมือง", aliases: ["don mueang (dmk)", "don mueang airport"] },
   { id: "Pattaya", label: "Pattaya / พัทยา", aliases: ["pattaya"] },
   { id: "Hua Hin", label: "Hua Hin / หัวหิน", aliases: ["hua hin"] },
+  { id: "Kanchanaburi", label: "Kanchanaburi / กาญจนบุรี", aliases: ["kanchanaburi"] },
 ];
 
 const matchesLocation = (routeValue: string, selectedId: string) => {
@@ -342,8 +348,8 @@ export default function PricingTable() {
               <div className="block lg:hidden space-y-3">
                 <AnimatePresence mode="wait">
                   {pagedRoutes.map((route, rowIdx) => {
-                    const allPrices = Object.values(route.prices);
-                    const minPrice = Math.min(...allPrices);
+                    const numericPrices = Object.values(route.prices).filter((p): p is number => typeof p === "number");
+                    const minPrice = numericPrices.length > 0 ? Math.min(...numericPrices) : Infinity;
                     return (
                       <motion.div
                         key={route.id}
@@ -367,7 +373,8 @@ export default function PricingTable() {
                         <div className="divide-y divide-slate-100">
                           {VEHICLES.map((v) => {
                             const price = route.prices[v.id];
-                            const isCheapest = price === minPrice;
+                            const isNumeric = typeof price === "number";
+                            const isCheapest = isNumeric && price === minPrice;
                             return (
                               <div key={v.id} className="flex items-center justify-between px-4 py-3">
                                 <div>
@@ -380,9 +387,15 @@ export default function PricingTable() {
                                       {isTh ? "ราคาถูกสุด" : "Best"}
                                     </span>
                                   )}
-                                  <span className={`text-base ${isCheapest ? "text-emerald-600" : "text-slate-800"} ${isTh ? "font-semibold" : "font-black"}`}>
-                                    ฿{price.toLocaleString()}
-                                  </span>
+                                  {isNumeric ? (
+                                    <span className={`text-base ${isCheapest ? "text-emerald-600" : "text-slate-800"} ${isTh ? "font-semibold" : "font-black"}`}>
+                                      ฿{price.toLocaleString()}
+                                    </span>
+                                  ) : (
+                                    <span className="text-xs text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200 font-bold whitespace-nowrap">
+                                      {price}
+                                    </span>
+                                  )}
                                 </div>
                               </div>
                             );
@@ -417,8 +430,8 @@ export default function PricingTable() {
                     {/* Table rows */}
                     <AnimatePresence mode="wait">
                       {pagedRoutes.map((route, rowIdx) => {
-                        const allPrices = Object.values(route.prices);
-                        const minPrice = Math.min(...allPrices);
+                        const numericPrices = Object.values(route.prices).filter((p): p is number => typeof p === "number");
+                        const minPrice = numericPrices.length > 0 ? Math.min(...numericPrices) : Infinity;
                         return (
                           <motion.div
                             key={route.id}
@@ -440,15 +453,24 @@ export default function PricingTable() {
                             {/* Price cells */}
                             {VEHICLES.map((v) => {
                               const price = route.prices[v.id];
-                              const isCheapest = price === minPrice;
+                              const isNumeric = typeof price === "number";
+                              const isCheapest = isNumeric && price === minPrice;
                               return (
                                 <div key={v.id} className="flex flex-col items-center justify-center px-3 py-5 text-center">
-                                  <span className={`text-base ${isCheapest ? "text-emerald-600" : "text-slate-800"} ${isTh ? "font-semibold" : "font-black"}`}>
-                                    ฿{price.toLocaleString()}
-                                  </span>
-                                  {isCheapest && (
-                                    <span className={`mt-1 text-[8px] uppercase tracking-wider text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100 ${isTh ? "font-medium" : "font-black"}`}>
-                                      {isTh ? "ราคาถูกสุด" : "Best Value"}
+                                  {isNumeric ? (
+                                    <>
+                                      <span className={`text-base ${isCheapest ? "text-emerald-600" : "text-slate-800"} ${isTh ? "font-semibold" : "font-black"}`}>
+                                        ฿{price.toLocaleString()}
+                                      </span>
+                                      {isCheapest && (
+                                        <span className={`mt-1 text-[8px] uppercase tracking-wider text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100 ${isTh ? "font-medium" : "font-black"}`}>
+                                          {isTh ? "ราคาถูกสุด" : "Best Value"}
+                                        </span>
+                                      )}
+                                    </>
+                                  ) : (
+                                    <span className="text-xs text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200 font-bold whitespace-nowrap">
+                                      {price}
                                     </span>
                                   )}
                                 </div>
