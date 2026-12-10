@@ -26,7 +26,7 @@ export default function ContactSection() {
 
   const FacebookPaper = (
     <a
-      href="https://facebook.com"
+      href="https://www.facebook.com/share/1JpDNHmzr7/?mibextid=wwXIfr"
       target="_blank"
       rel="noopener noreferrer"
       className="w-full h-full flex flex-col items-center justify-center gap-[3px] hover:no-underline"

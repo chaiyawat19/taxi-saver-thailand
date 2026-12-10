@@ -156,6 +156,12 @@ function getRouteKey(pickup: string | null, dropoff: string | null): RouteKey | 
     return "bkk_city_kanchanaburi";
   }
 
+  if (p === "upcountry_huahin") {
+    if (d === "hotel_bkk" || d === "bkk_area") return "bkk_city_huahin";
+    if (d === "suvarnabhumi") return "bkk_airport_huahin";
+    if (d === "don_mueang") return "dmk_huahin";
+  }
+
   if (d === "hua_hin" || p === "upcountry") {
     if (p === "suvarnabhumi" && d === "hua_hin") return "bkk_airport_huahin";
     if (p === "don_mueang" && d === "hua_hin") return "dmk_huahin";
