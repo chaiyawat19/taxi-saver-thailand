@@ -483,8 +483,34 @@ export default function BookingForm() {
   const goBack = () => { setDirection(-1); setStep(s => s - 1); };
 
   // ── Actions ───────────────────────────────────────────────────────────────
+  const pushBookingConversion = (channel: "whatsapp" | "gmail" | "outlook") => {
+    if (typeof window === "undefined") return;
+    const priceResult = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, form.vehicleType);
+    const numericValue = priceResult && typeof priceResult.price === "number" ? priceResult.price : 0;
+    const phoneDigits = form.phone.replace(/\D/g, "");
+    const datePart = (form.travelDate || "nodate").replace(/-/g, "");
+    const timePart = (form.travelTime || "notime").replace(/:/g, "");
+    const routePart = priceResult?.routeKey ?? `${form.pickupRegion || "pickup"}_${form.dropoffRegion || "dropoff"}`;
+    const transactionId = `TST-${datePart}-${timePart}-${phoneDigits.slice(-4) || "0000"}-${routePart}-${form.vehicleType}`;
+    const win = window as Window & { dataLayer?: Record<string, unknown>[] };
+    win.dataLayer = win.dataLayer || [];
+    win.dataLayer.push({
+      event: "booking_submit",
+      transaction_id: transactionId,
+      booking_channel: channel,
+      value: numericValue,
+      currency: "THB",
+      route_id: priceResult?.routeKey ?? "",
+      pickup: pickupLabel,
+      dropoff: dropoffLabel,
+      vehicle_type: form.vehicleType,
+      passengers: form.adults + form.children,
+    });
+  };
+
   const handleWhatsApp = () => {
     if (!validate(3)) return;
+    pushBookingConversion("whatsapp");
     window.open(`https://wa.me/${CONTACT_WHATSAPP}?text=${encodeURIComponent(compileMessage())}`, "_blank");
     setSubmitType("whatsapp");
     setBookingStatus("success");
@@ -1124,7 +1150,7 @@ export default function BookingForm() {
               <h3 className="text-xl font-bold text-slate-900 text-center mb-1">{language === "th" ? "ส่งทางอีเมล" : "Send via Email"}</h3>
               <p className="text-slate-500 text-sm text-center mb-7">{language === "th" ? "เลือกผู้ให้บริการอีเมลของคุณ" : "Choose your email client."}</p>
               <div className="space-y-3">
-                <a href={getGmailUrl()} target="_blank" rel="noopener noreferrer" onClick={() => { setShowEmailModal(false); setBookingStatus("success"); }}
+                <a href={getGmailUrl()} target="_blank" rel="noopener noreferrer" onClick={() => { pushBookingConversion("gmail"); setShowEmailModal(false); setBookingStatus("success"); }}
                   className="flex items-center gap-4 w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 rounded-2xl px-5 py-4 transition-all cursor-pointer">
                   <div className="w-10 h-10 rounded-xl bg-[#EA4335] flex items-center justify-center flex-shrink-0 text-white font-black text-lg">G</div>
                   <div className="text-left">
@@ -1132,7 +1158,7 @@ export default function BookingForm() {
                     <div className="text-xs text-slate-500">{language === "th" ? "เปิดใน Gmail" : "Open in Gmail"}</div>
                   </div>
                 </a>
-                <a href={getOutlookUrl()} target="_blank" rel="noopener noreferrer" onClick={() => { setShowEmailModal(false); setBookingStatus("success"); }}
+                <a href={getOutlookUrl()} target="_blank" rel="noopener noreferrer" onClick={() => { pushBookingConversion("outlook"); setShowEmailModal(false); setBookingStatus("success"); }}
                   className="flex items-center gap-4 w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 rounded-2xl px-5 py-4 transition-all cursor-pointer">
                   <div className="w-10 h-10 rounded-xl bg-[#0078d4] flex items-center justify-center flex-shrink-0 text-white font-black text-lg">O</div>
                   <div className="text-left">
