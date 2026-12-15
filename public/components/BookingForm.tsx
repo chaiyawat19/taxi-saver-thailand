@@ -494,6 +494,26 @@ export default function BookingForm() {
     const priceResult = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, form.vehicleType);
     const numericValue = priceResult && typeof priceResult.price === "number" ? priceResult.price : 0;
     const phoneDigits = form.phone.replace(/\D/g, "");
+    const ccDigits = (form.phoneCountryCode || "+66").replace(/\D/g, "") || "66";
+    let e164Phone = "";
+    if (phoneDigits) {
+      if (form.phone.trim().startsWith("+")) {
+        e164Phone = `+${phoneDigits}`;
+      } else if (phoneDigits.startsWith("0")) {
+        e164Phone = `+${ccDigits}${phoneDigits.replace(/^0+/, "")}`;
+      } else if (phoneDigits.startsWith(ccDigits) && phoneDigits.length >= ccDigits.length + 7) {
+        e164Phone = `+${phoneDigits}`;
+      } else {
+        e164Phone = `+${ccDigits}${phoneDigits}`;
+      }
+      if (!/^\+[1-9]\d{6,14}$/.test(e164Phone)) e164Phone = "";
+    }
+    const normalizedEmail = form.email.trim().toLowerCase();
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) ? normalizedEmail : "";
+    const userData: Record<string, string> = {};
+    if (validEmail) userData.email = validEmail;
+    if (e164Phone) userData.phone_number = e164Phone;
+
     const datePart = (form.travelDate || "nodate").replace(/-/g, "");
     const timePart = (form.travelTime || "notime").replace(/:/g, "");
     const routePart = priceResult?.routeKey ?? `${form.pickupRegion || "pickup"}_${form.dropoffRegion || "dropoff"}`;
@@ -511,6 +531,7 @@ export default function BookingForm() {
       dropoff: dropoffLabel,
       vehicle_type: form.vehicleType,
       passengers: form.adults + form.children,
+      ...(Object.keys(userData).length > 0 ? { user_data: userData } : {}),
     });
   };
 
