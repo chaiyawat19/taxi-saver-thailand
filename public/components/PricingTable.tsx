@@ -12,7 +12,7 @@ import { useLanguage } from "../../public/context/LanguageContext";
 type VehicleId = "sedan_s" | "sedan_m" | "sedan_l" | "suv" | "van";
 
 const VEHICLES: { id: VehicleId; name: string; capacity: string; color: string }[] = [
-  { id: "sedan_s", name: "Sedan S", capacity: "1–3 pax", color: "#3668FF" },
+  { id: "sedan_s", name: "Sedan S", capacity: "1–2 pax", color: "#3668FF" },
   { id: "sedan_m", name: "Sedan M", capacity: "1–3 pax", color: "#6C47FF" },
   { id: "sedan_l", name: "Sedan L", capacity: "1–3 pax", color: "#9333ea" },
   { id: "suv", name: "SUV", capacity: "1–4 pax", color: "#1DA58C" },

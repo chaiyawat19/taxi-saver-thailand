@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "../context/LanguageContext";
-import { User, Baby, Briefcase, Plane, FileText, UserCheck } from "lucide-react";
+import { User, Baby, Briefcase, Plane, FileText, UserCheck, AlertTriangle } from "lucide-react";
 import routeData from "../route.json";
 
 // ── Config ──────────────────────────────────────────────────────────────────
@@ -89,7 +89,7 @@ const FLEET_CATEGORIES = [
 ];
 
 const SEDAN_SIZES: { id: VehicleType; label: string; descTh: string; descEn: string }[] = [
-  { id: "sedan_s", label: "S", descTh: "ประหยัด · 2 ใบ", descEn: "Economy · 2 bags" },
+  { id: "sedan_s", label: "S", descTh: "1–2 ท่าน · 2 ใหญ่ 2 เล็ก", descEn: "1–2 pax · 2L + 2S bags" },
   { id: "sedan_m", label: "M", descTh: "คอมฟอร์ต · 3 ใบ", descEn: "Comfort · 3 bags" },
   { id: "sedan_l", label: "L", descTh: "ผู้บริหาร · 3 ใบ", descEn: "Executive · 3 bags" },
 ];
@@ -175,7 +175,24 @@ function getRouteKey(pickup: string | null, dropoff: string | null): RouteKey | 
   return null;
 }
 
-function getPrice(pickup: string | null, dropoff: string | null, pickupCity: string | null, vehicle: VehicleType): { routeKey: RouteKey; price: number | string } | null {
+const NEW_YEAR_SURCHARGE = 300;
+const NEW_YEAR_SURCHARGE_ENABLED =
+  process.env.NEXT_PUBLIC_NEW_YEAR_SURCHARGE_ENABLED !== "false";
+const NEW_YEAR_PEAK_DATES = new Set(["12-30", "12-31", "01-01", "01-02"]);
+
+function isNewYearPeakDate(travelDate: string): boolean {
+  if (!NEW_YEAR_SURCHARGE_ENABLED) return false;
+  if (!travelDate || travelDate.length < 10) return false;
+  return NEW_YEAR_PEAK_DATES.has(travelDate.slice(5, 10));
+}
+
+function getPrice(
+  pickup: string | null,
+  dropoff: string | null,
+  pickupCity: string | null,
+  vehicle: VehicleType,
+  travelDate = ""
+): { routeKey: RouteKey; price: number | string; basePrice: number | string; surcharge: number } | null {
   const effectivePickup =
     pickup === "upcountry" && pickupCity === "hua_hin"
       ? "upcountry_huahin"
@@ -184,7 +201,10 @@ function getPrice(pickup: string | null, dropoff: string | null, pickupCity: str
         : pickup;
   const key = getRouteKey(effectivePickup, dropoff);
   if (!key || ROUTE_PRICES[vehicle]?.[key] === undefined) return null;
-  return { routeKey: key, price: ROUTE_PRICES[vehicle][key] };
+  const basePrice = ROUTE_PRICES[vehicle][key];
+  const surcharge = isNewYearPeakDate(travelDate) ? NEW_YEAR_SURCHARGE : 0;
+  const price = typeof basePrice === "number" ? basePrice + surcharge : basePrice;
+  return { routeKey: key, price, basePrice, surcharge };
 }
 
 const formatPrice = (price: number | string) =>
@@ -234,7 +254,7 @@ const DEFAULT_FORM: FormData = {
 };
 
 // ── Subcomponent: Counter ───────────────────────────────────────────────────
-function CounterRow({ icon, title, desc, value, onMinus, onPlus }: { icon: React.ReactNode; title: string; desc?: string; value: number; onMinus: () => void; onPlus: () => void }) {
+function CounterRow({ icon, title, desc, value, onMinus, onPlus, disableMinus, disablePlus }: { icon: React.ReactNode; title: string; desc?: string; value: number; onMinus: () => void; onPlus: () => void; disableMinus?: boolean; disablePlus?: boolean }) {
   return (
     <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-2xl">
       <div className="text-left">
@@ -245,9 +265,9 @@ function CounterRow({ icon, title, desc, value, onMinus, onPlus }: { icon: React
         {desc && <span className="text-xs text-slate-500 block">{desc}</span>}
       </div>
       <div className="flex items-center gap-3">
-        <button type="button" onClick={onMinus} className="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center hover:bg-slate-200 transition-colors cursor-pointer select-none">-</button>
+        <button type="button" disabled={disableMinus} onClick={onMinus} className={`w-8 h-8 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center transition-colors select-none ${disableMinus ? "opacity-40 cursor-not-allowed" : "hover:bg-slate-200 cursor-pointer"}`}>-</button>
         <span className="text-sm font-bold w-4 text-center text-slate-800">{value}</span>
-        <button type="button" onClick={onPlus} className="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center hover:bg-slate-200 transition-colors cursor-pointer select-none">+</button>
+        <button type="button" disabled={disablePlus} onClick={onPlus} className={`w-8 h-8 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center transition-colors select-none ${disablePlus ? "opacity-40 cursor-not-allowed" : "hover:bg-slate-200 cursor-pointer"}`}>+</button>
       </div>
     </div>
   );
@@ -392,7 +412,7 @@ export default function BookingForm() {
   })();
 
   const vehicleNameMap: Record<VehicleType, { th: string; en: string }> = {
-    sedan_s: { th: "Sedan S (1–3 ผู้โดยสาร)", en: "Sedan S (1–3 passengers)" },
+    sedan_s: { th: "Sedan S (1–2 ผู้โดยสาร)", en: "Sedan S (1–2 passengers)" },
     sedan_m: { th: "Sedan M (1–3 ผู้โดยสาร)", en: "Sedan M (1–3 passengers)" },
     sedan_l: { th: "Sedan L (1–3 ผู้โดยสาร)", en: "Sedan L (1–3 passengers)" },
     suv: { th: "SUV (1–4 ผู้โดยสาร)", en: "SUV (1–4 passengers)" },
@@ -409,11 +429,14 @@ export default function BookingForm() {
     if (form.smallLuggage > 0) luggageParts.push(`${form.smallLuggage} ${isTh ? "ใบเล็ก" : "Small"}`);
     const luggageStr = luggageParts.length > 0 ? luggageParts.join(", ") : (isTh ? "ไม่มี" : "None");
 
-    const priceResult = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, form.vehicleType);
+    const priceResult = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, form.vehicleType, form.travelDate);
+    const surchargeNote = priceResult && priceResult.surcharge > 0
+      ? (isTh ? ` รวมค่าบริการช่วงเทศกาลปีใหม่ +฿${priceResult.surcharge}` : `, incl. +฿${priceResult.surcharge} New Year surcharge`)
+      : "";
     const priceStr = priceResult
       ? typeof priceResult.price === "number"
-        ? `฿${priceResult.price.toLocaleString()} (${ROUTE_LABELS[priceResult.routeKey].from} → ${ROUTE_LABELS[priceResult.routeKey].to}${isTh ? " รวมค่าทางด่วนทั้งหมด" : ", all tolls included"})`
-        : `${priceResult.price} (${ROUTE_LABELS[priceResult.routeKey].from} → ${ROUTE_LABELS[priceResult.routeKey].to})`
+        ? `฿${priceResult.price.toLocaleString()} (${ROUTE_LABELS[priceResult.routeKey].from} → ${ROUTE_LABELS[priceResult.routeKey].to}${isTh ? " รวมค่าทางด่วนทั้งหมด" : ", all tolls included"}${surchargeNote})`
+        : `${priceResult.price} (${ROUTE_LABELS[priceResult.routeKey].from} → ${ROUTE_LABELS[priceResult.routeKey].to}${surchargeNote})`
       : (isTh ? "จะยืนยันภายหลัง" : "To be confirmed");
 
     if (isTh) {
@@ -477,8 +500,13 @@ export default function BookingForm() {
         errs.dropoffAddress = isTh ? "กรุณาระบุชื่อโรงแรมหรือที่อยู่ปลายทาง" : "Please specify the hotel name or address.";
       }
     } else if (s === 3) {
+      if (form.vehicleType === "sedan_s" && form.adults + form.children > 2) {
+        errs.passengers = isTh ? "Sedan S รองรับผู้โดยสารสูงสุด 2 ท่าน" : "Sedan S supports a maximum of 2 passengers.";
+      }
       if (form.largeLuggage === 0 && form.smallLuggage === 0) {
         errs.luggage = isTh ? "กรุณาระบุจำนวนสัมภาระ อย่างน้อย 1 ใบ" : "Please specify your luggage count (at least 1 luggage is required).";
+      } else if (form.vehicleType === "sedan_s" && (form.largeLuggage > 2 || form.smallLuggage > 2)) {
+        errs.luggage = isTh ? "Sedan S รองรับกระเป๋าใหญ่สูงสุด 2 ใบ และกระเป๋าเล็กสูงสุด 2 ใบ" : "Sedan S supports up to 2 large bags and 2 small bags.";
       }
     }
     setErrors(errs);
@@ -491,7 +519,7 @@ export default function BookingForm() {
   // ── Actions ───────────────────────────────────────────────────────────────
   const pushBookingConversion = (channel: "whatsapp" | "gmail" | "outlook") => {
     if (typeof window === "undefined") return;
-    const priceResult = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, form.vehicleType);
+    const priceResult = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, form.vehicleType, form.travelDate);
     const numericValue = priceResult && typeof priceResult.price === "number" ? priceResult.price : 0;
     const phoneDigits = form.phone.replace(/\D/g, "");
     const ccDigits = (form.phoneCountryCode || "+66").replace(/\D/g, "") || "66";
@@ -651,6 +679,24 @@ export default function BookingForm() {
           {errors.travelTime && <p className="mt-1 text-sm text-red-500">{errors.travelTime}</p>}
         </div>
       </div>
+
+      {isNewYearPeakDate(form.travelDate) && (
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
+          <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+          <div className="text-sm leading-relaxed">
+            <p className="font-bold text-amber-900">
+              {language === "th"
+                ? "แจ้งปรับอัตราค่าบริการช่วงเทศกาลปีใหม่ (30 ธ.ค. – 2 ม.ค.)"
+                : "New Year Peak Period Price Adjustment (Dec 30 – Jan 2)"}
+            </p>
+            <p className="text-amber-800 mt-1">
+              {language === "th"
+                ? "สำหรับการเดินทางในวันที่ 30–31 ธ.ค. และ 1–2 ม.ค. มีค่าบริการเพิ่มเติม +300 บาท/เที่ยว ทุกเส้นทาง โดยระบบจะคำนวณรวมให้ในขั้นตอนเลือกรถและสรุปราคา"
+                : "Bookings on Dec 30–31 and Jan 1–2 include a +฿300 holiday surcharge per trip across all routes. All prices shown in the next steps automatically include this adjustment."}
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 
@@ -754,15 +800,48 @@ export default function BookingForm() {
   // ── Step 3: Vehicle & Details ─────────────────────────────────────────────
   const renderStep3 = () => (
     <div className="space-y-8">
+      {isNewYearPeakDate(form.travelDate) && (
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
+          <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+          <div className="text-sm leading-relaxed">
+            <p className="font-bold text-amber-900">
+              {language === "th"
+                ? "ราคาช่วงเทศกาลปีใหม่ (30 ธ.ค. – 2 ม.ค.)"
+                : "New Year Peak Pricing (Dec 30 – Jan 2)"}
+            </p>
+            <p className="text-amber-800 mt-0.5">
+              {language === "th"
+                ? "ราคาที่แสดงด้านล่างรวมค่าบริการช่วงเทศกาล +300 บาท/เที่ยว เรียบร้อยแล้ว"
+                : "Prices shown below already include the +฿300 holiday surcharge per trip."}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Fleet Type */}
       <div className="space-y-4">
         <label className="block text-base font-semibold text-slate-700 mb-1">{language === "th" ? "ประเภทรถยนต์" : "Fleet Type"}</label>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {FLEET_CATEGORIES.map(cat => {
             const isSelected = cat.isMatch(form.vehicleType) && form.hasSelectedVehicle;
-            const priceResult = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, cat.id);
+            const priceResult = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, cat.id, form.travelDate);
             return (
-              <button key={cat.id} type="button" onClick={() => setMany({ vehicleType: cat.id, hasSelectedVehicle: true })}
+              <button key={cat.id} type="button" onClick={() => {
+                if (cat.id === "sedan_s") {
+                  const clampedAdults = Math.min(form.adults, 2);
+                  const clampedChildren = Math.min(form.children, Math.max(0, 2 - clampedAdults));
+                  setMany({
+                    vehicleType: cat.id,
+                    hasSelectedVehicle: true,
+                    adults: clampedAdults,
+                    children: clampedChildren,
+                    largeLuggage: Math.min(form.largeLuggage, 2),
+                    smallLuggage: Math.min(form.smallLuggage, 2),
+                  });
+                } else {
+                  setMany({ vehicleType: cat.id, hasSelectedVehicle: true });
+                }
+              }}
                 className={`flex flex-col items-center gap-2.5 p-4 rounded-2xl border text-center transition-all duration-200 cursor-pointer ${isSelected ? "bg-blue-50 border-[#3668FF] shadow-[0_0_16px_rgba(54,104,255,0.12)]" : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50"}`}>
                 <div>
                   <div className={`font-bold text-sm sm:text-base ${isSelected ? "text-[#3668FF]" : "text-slate-800"}`}>{language === "th" ? cat.nameTh : cat.nameEn}</div>
@@ -792,9 +871,24 @@ export default function BookingForm() {
             <div className="grid grid-cols-3 gap-3">
               {SEDAN_SIZES.map(s => {
                 const isSelected = form.vehicleType === s.id;
-                const priceResult = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, s.id);
+                const priceResult = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, s.id, form.travelDate);
                 return (
-                  <button key={s.id} type="button" onClick={() => setMany({ vehicleType: s.id, hasSelectedVehicle: true })}
+                  <button key={s.id} type="button" onClick={() => {
+                    if (s.id === "sedan_s") {
+                      const clampedAdults = Math.min(form.adults, 2);
+                      const clampedChildren = Math.min(form.children, Math.max(0, 2 - clampedAdults));
+                      setMany({
+                        vehicleType: s.id,
+                        hasSelectedVehicle: true,
+                        adults: clampedAdults,
+                        children: clampedChildren,
+                        largeLuggage: Math.min(form.largeLuggage, 2),
+                        smallLuggage: Math.min(form.smallLuggage, 2),
+                      });
+                    } else {
+                      setMany({ vehicleType: s.id, hasSelectedVehicle: true });
+                    }
+                  }}
                     className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border text-center transition-all cursor-pointer ${isSelected ? "bg-white border-[#3668FF] shadow-[0_0_12px_rgba(54,104,255,0.12)]" : "bg-white border-slate-200 hover:border-slate-300"}`}>
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm ${isSelected ? "bg-[#3668FF] text-white" : "bg-slate-100 text-slate-600"}`}>{s.label}</div>
                     <div className={`text-xs font-semibold ${isSelected ? "text-[#3668FF]" : "text-slate-600"}`}>{language === "th" ? s.descTh : s.descEn}</div>
@@ -835,18 +929,75 @@ export default function BookingForm() {
 
       {/* Passengers & Luggage Counters */}
       <div className="space-y-4">
-        <label className="block text-base font-semibold text-slate-700">{language === "th" ? "จำนวนผู้โดยสาร" : "Passengers"} <span className="text-red-500">*</span></label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <CounterRow icon={<User className="w-4 h-4 text-slate-500" />} title={language === "th" ? "ผู้ใหญ่" : "Adults"} value={form.adults} onMinus={() => set("adults", Math.max(1, form.adults - 1))} onPlus={() => set("adults", form.adults + 1)} />
-          <CounterRow icon={<Baby className="w-4 h-4 text-slate-500" />} title={language === "th" ? "เด็ก" : "Children"} value={form.children} onMinus={() => set("children", Math.max(0, form.children - 1))} onPlus={() => set("children", form.children + 1)} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label className="block text-base font-semibold text-slate-700">{language === "th" ? "จำนวนผู้โดยสาร" : "Passengers"} <span className="text-red-500">*</span></label>
+          {form.vehicleType === "sedan_s" && (
+            <span className="text-xs font-medium text-slate-500">{language === "th" ? "Sedan S สูงสุด 2 ท่าน" : "Sedan S max 2 passengers"}</span>
+          )}
         </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <CounterRow
+            icon={<User className="w-4 h-4 text-slate-500" />}
+            title={language === "th" ? "ผู้ใหญ่" : "Adults"}
+            value={form.adults}
+            disableMinus={form.adults <= 1}
+            disablePlus={form.vehicleType === "sedan_s" && form.adults + form.children >= 2}
+            onMinus={() => set("adults", Math.max(1, form.adults - 1))}
+            onPlus={() => {
+              if (form.vehicleType === "sedan_s" && form.adults + form.children >= 2) return;
+              set("adults", form.adults + 1);
+            }}
+          />
+          <CounterRow
+            icon={<Baby className="w-4 h-4 text-slate-500" />}
+            title={language === "th" ? "เด็ก" : "Children"}
+            value={form.children}
+            disableMinus={form.children <= 0}
+            disablePlus={form.vehicleType === "sedan_s" && form.adults + form.children >= 2}
+            onMinus={() => set("children", Math.max(0, form.children - 1))}
+            onPlus={() => {
+              if (form.vehicleType === "sedan_s" && form.adults + form.children >= 2) return;
+              set("children", form.children + 1);
+            }}
+          />
+        </div>
+        {errors.passengers && <p className="text-sm text-red-500">{errors.passengers}</p>}
       </div>
 
       <div className="space-y-4">
-        <label className="block text-base font-semibold text-slate-700">{language === "th" ? "ข้อมูลกระเป๋าสัมภาระ" : "Luggage"} <span className="text-red-500">*</span></label>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label className="block text-base font-semibold text-slate-700">{language === "th" ? "ข้อมูลกระเป๋าสัมภาระ" : "Luggage"} <span className="text-red-500">*</span></label>
+          {form.vehicleType === "sedan_s" && (
+            <span className="text-xs font-medium text-slate-500">{language === "th" ? "Sedan S สูงสุด ใบใหญ่ 2 / ใบเล็ก 2" : "Sedan S max 2 large / 2 small"}</span>
+          )}
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <CounterRow icon={<Briefcase className="w-4 h-4 text-slate-500" />} title={language === "th" ? "กระเป๋าใบใหญ่" : "Large Luggage"} desc={language === "th" ? "ขนาด 24 นิ้วขึ้นไป" : "24\" or larger"} value={form.largeLuggage} onMinus={() => set("largeLuggage", Math.max(0, form.largeLuggage - 1))} onPlus={() => set("largeLuggage", form.largeLuggage + 1)} />
-          <CounterRow icon={<Briefcase className="w-4 h-4 text-slate-500" />} title={language === "th" ? "กระเป๋าใบเล็ก" : "Small Luggage"} desc={language === "th" ? "ถือขึ้นเครื่อง / เป้" : "Hand-carry"} value={form.smallLuggage} onMinus={() => set("smallLuggage", Math.max(0, form.smallLuggage - 1))} onPlus={() => set("smallLuggage", form.smallLuggage + 1)} />
+          <CounterRow
+            icon={<Briefcase className="w-4 h-4 text-slate-500" />}
+            title={language === "th" ? "กระเป๋าใบใหญ่" : "Large Luggage"}
+            desc={language === "th" ? "ขนาด 24 นิ้วขึ้นไป" : "24\" or larger"}
+            value={form.largeLuggage}
+            disableMinus={form.largeLuggage <= 0}
+            disablePlus={form.vehicleType === "sedan_s" && form.largeLuggage >= 2}
+            onMinus={() => set("largeLuggage", Math.max(0, form.largeLuggage - 1))}
+            onPlus={() => {
+              if (form.vehicleType === "sedan_s" && form.largeLuggage >= 2) return;
+              set("largeLuggage", form.largeLuggage + 1);
+            }}
+          />
+          <CounterRow
+            icon={<Briefcase className="w-4 h-4 text-slate-500" />}
+            title={language === "th" ? "กระเป๋าใบเล็ก" : "Small Luggage"}
+            desc={language === "th" ? "ถือขึ้นเครื่อง / เป้" : "Hand-carry"}
+            value={form.smallLuggage}
+            disableMinus={form.smallLuggage <= 0}
+            disablePlus={form.vehicleType === "sedan_s" && form.smallLuggage >= 2}
+            onMinus={() => set("smallLuggage", Math.max(0, form.smallLuggage - 1))}
+            onPlus={() => {
+              if (form.vehicleType === "sedan_s" && form.smallLuggage >= 2) return;
+              set("smallLuggage", form.smallLuggage + 1);
+            }}
+          />
         </div>
         {errors.luggage && <p className="text-sm text-red-500">{errors.luggage}</p>}
       </div>
@@ -880,9 +1031,27 @@ export default function BookingForm() {
 
   // ── Step 4: Summary & Submit ──────────────────────────────────────────────
   const renderStep4 = () => {
-    const priceResult = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, form.vehicleType);
+    const priceResult = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, form.vehicleType, form.travelDate);
     return (
       <div className="space-y-6 py-4">
+        {isNewYearPeakDate(form.travelDate) && (
+          <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
+            <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+            <div className="text-sm leading-relaxed">
+              <p className="font-bold text-amber-900">
+                {language === "th"
+                  ? "แจ้งปรับอัตราค่าบริการช่วงเทศกาลปีใหม่ (30 ธ.ค. – 2 ม.ค.)"
+                  : "New Year Peak Period Price Adjustment (Dec 30 – Jan 2)"}
+              </p>
+              <p className="text-amber-800 mt-0.5">
+                {language === "th"
+                  ? "ค่าเดินทางในช่วงวันที่ 30–31 ธ.ค. และ 1–2 ม.ค. เพิ่ม +300 บาท/เที่ยว ทุกเส้นทาง"
+                  : "Travel on Dec 30–31 and Jan 1–2 includes a +฿300 holiday surcharge per trip on all routes."}
+              </p>
+            </div>
+          </div>
+        )}
+
         {priceResult && (
           <div className="bg-gradient-to-br from-[#3668FF]/10 to-[#3668FF]/5 border border-[#3668FF]/25 rounded-2xl p-5">
             <p className="text-xs font-bold uppercase tracking-widest text-[#3668FF] mb-3">{language === "th" ? "ราคาประเมิน" : "Estimated Price"}</p>
@@ -890,6 +1059,13 @@ export default function BookingForm() {
               <div>
                 <p className="text-slate-600 text-sm mb-0.5">{ROUTE_LABELS[priceResult.routeKey].from} → {ROUTE_LABELS[priceResult.routeKey].to}</p>
                 <p className="text-slate-500 text-sm">{language === "th" ? "ประเภทรถ: " : "Vehicle: "}<span className="font-bold text-slate-700">{form.vehicleType.toUpperCase()}</span></p>
+                {priceResult.surcharge > 0 && typeof priceResult.basePrice === "number" && (
+                  <p className="text-xs font-medium text-amber-700 mt-1">
+                    {language === "th"
+                      ? `ราคาปกติ ฿${priceResult.basePrice.toLocaleString()} + ค่าบริการเทศกาล ฿${priceResult.surcharge}`
+                      : `Base ฿${priceResult.basePrice.toLocaleString()} + Holiday surcharge ฿${priceResult.surcharge}`}
+                  </p>
+                )}
               </div>
               <div className="text-right flex-shrink-0">
                 {typeof priceResult.price === "number" ? (
@@ -1054,10 +1230,17 @@ export default function BookingForm() {
                         </div>
                       )}
                       {(() => {
-                        const p = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, form.vehicleType);
+                        const p = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, form.vehicleType, form.travelDate);
                         return p ? (
-                          <div className="flex justify-between items-center">
-                            <span className="text-slate-400 font-semibold uppercase tracking-wider text-xs">{language === "th" ? "ราคาประเมิน" : "Est. Price"}</span>
+                          <div className="flex justify-between items-center gap-2">
+                            <span className="text-slate-400 font-semibold uppercase tracking-wider text-xs">
+                              {language === "th" ? "ราคาประเมิน" : "Est. Price"}
+                              {p.surcharge > 0 && (
+                                <span className="ml-1 text-[10px] font-bold text-amber-600 normal-case">
+                                  ({language === "th" ? "+฿300 ปีใหม่" : "+฿300 NY"})
+                                </span>
+                              )}
+                            </span>
                             <span className={`font-extrabold text-sm ${typeof p.price === "number" ? "text-[#3668FF]" : "text-amber-600"}`}>{formatPrice(p.price)}</span>
                           </div>
                         ) : null;

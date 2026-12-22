@@ -14,6 +14,7 @@ const WhyTaxiSection = dynamic(() => import("../../public/components/WhyTaxiSect
 const ServicesSection = dynamic(() => import("../../public/components/ServicesSection"), { ssr: true });
 const VehiclesSection = dynamic(() => import("../../public/components/VehiclesSection"), { ssr: true });
 const PricingTable = dynamic(() => import("../../public/components/PricingTable"), { ssr: true });
+const ReviewsSection = dynamic(() => import("../../public/components/ReviewsSection"), { ssr: true });
 const ContactSection = dynamic(() => import("../../public/components/ContactSection"), { ssr: true });
 const FAQSection = dynamic(() => import("../../public/components/FAQSection"), { ssr: true });
 const Footer = dynamic(() => import("../../public/components/Footer"), { ssr: true });
@@ -381,6 +382,9 @@ export default function HomeClient() {
 
       {/* Section 6: Pricing Table */}
       <PricingTable/>
+
+      {/* Section 6.5: Customer Reviews */}
+      <ReviewsSection />
 
       {/* Section 7: FAQ */}
       <FAQSection />

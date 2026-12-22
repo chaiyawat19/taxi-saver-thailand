@@ -21,15 +21,15 @@ export default function VehiclesSection() {
   const vehicleDetails: Record<string, VehicleDetail> = language === "th" ? {
     sedan_s: {
       name: "Sedan S",
-      passengers: 3,
+      passengers: 2,
       luggage: 2,
       desc: "เหมาะสำหรับผู้เดินทางคนเดียวหรือคู่รัก ขนาดกะทัดรัด สะอาด และประหยัดงบสำหรับทริปใกล้ ๆ",
       color: "from-sky-500 to-blue-600",
       image: "/images/vehicle-type/almera.webp",
       features: [
-        "✦ เหมาะสำหรับผู้โดยสาร 1-3 ท่าน",
+        "✦ เหมาะสำหรับผู้โดยสาร 1-2 ท่าน",
         "✦ ระบบปรับอากาศมาตรฐาน",
-        "✦ บรรจุกระเป๋าเดินทางใบใหญ่ได้ 2 ใบ",
+        "✦ บรรจุกระเป๋าใหญ่ 2 ใบ + กระเป๋าเล็ก 2 ใบ",
       ]
     },
     sedan_m: {
@@ -88,15 +88,15 @@ export default function VehiclesSection() {
   } : {
     sedan_s: {
       name: "Sedan S",
-      passengers: 3,
+      passengers: 2,
       luggage: 2,
       desc: "Perfect for solo travellers or couples. Compact, clean, and budget-friendly for short trips.",
       color: "from-sky-500 to-blue-600",
       image: "/images/vehicle-type/almera.webp",
       features: [
-        "✦ Best for 1-3 passengers",
+        "✦ Best for 1-2 passengers",
         "✦ Standard Air Conditioning",
-        "✦ Fits 2 large luggage bags",
+        "✦ Fits 2 large + 2 small luggage bags",
       ]
     },
     sedan_m: {
