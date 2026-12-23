@@ -15,6 +15,19 @@ interface ReviewItem {
 
 const REVIEWS_API_URL = process.env.NEXT_PUBLIC_REVIEWS_SHEET_URL || "";
 
+function formatReviewDate(raw: string, isTh: boolean): string {
+  if (!raw) return "";
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) {
+    return raw.slice(0, 10);
+  }
+  return new Intl.DateTimeFormat(isTh ? "th-TH" : "en-US", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(parsed);
+}
+
 export default function ReviewsSection({ formOnly = false }: { formOnly?: boolean }) {
   const { language } = useLanguage();
   const isTh = language === "th";
@@ -234,7 +247,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
 
                       <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-400">
                         <span className="font-bold text-slate-800">{rev.name}</span>
-                        {rev.createdAt && <span>{rev.createdAt.slice(0, 10)}</span>}
+                        {rev.createdAt && <span>{formatReviewDate(rev.createdAt, isTh)}</span>}
                       </div>
                     </motion.div>
                   ))}
