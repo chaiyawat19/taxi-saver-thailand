@@ -15,14 +15,14 @@ interface ReviewItem {
 
 const REVIEWS_API_URL = process.env.NEXT_PUBLIC_REVIEWS_SHEET_URL || "";
 
-export default function ReviewsSection() {
+export default function ReviewsSection({ formOnly = false }: { formOnly?: boolean }) {
   const { language } = useLanguage();
   const isTh = language === "th";
 
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [averageRating, setAverageRating] = useState<number>(0);
   const [totalCount, setTotalCount] = useState<number>(0);
-  const [loadingReviews, setLoadingReviews] = useState<boolean>(Boolean(REVIEWS_API_URL));
+  const [loadingReviews, setLoadingReviews] = useState<boolean>(!formOnly && Boolean(REVIEWS_API_URL));
 
   // Form state
   const [rating, setRating] = useState<number>(5);
@@ -35,7 +35,7 @@ export default function ReviewsSection() {
   const [errorMessage, setErrorMessage] = useState<string>("");
 
   useEffect(() => {
-    if (!REVIEWS_API_URL) {
+    if (formOnly || !REVIEWS_API_URL) {
       setLoadingReviews(false);
       return;
     }
