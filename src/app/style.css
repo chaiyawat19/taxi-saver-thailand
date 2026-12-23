@@ -52,7 +52,7 @@ body {
   box-sizing: border-box;
   background-color: #1DA58C;
   color: #fff;
-  font-family: var(--font-general-sans), sans-serif;
+  font-family: var(--font-general-sans), var(--font-kanit), sans-serif;
   overflow-x: hidden;
 }
 
@@ -164,5 +164,5 @@ html[lang="th"] * {
 
 html[lang="en"] body,
 html[lang="en"] body * {
-  font-family: var(--font-general-sans), var(--font-sans), sans-serif !important;
+  font-family: var(--font-general-sans), var(--font-sans), var(--font-kanit), sans-serif !important;
 }
