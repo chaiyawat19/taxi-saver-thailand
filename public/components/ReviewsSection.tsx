@@ -268,7 +268,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
             </p>
             <p className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600">
               <ShieldCheck className="w-3 h-3" />
-              {isTh ? "ผู้เดินทางจริง" : "Verified Rider"}
+              {isTh ? "ผู้โดยสารจริง" : "Verified Passenger"}
             </p>
           </div>
         </div>
@@ -324,7 +324,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
             {isTh ? "รีวิวจากลูกค้า" : "Customer Reviews"}
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white leading-tight">
-            {isTh ? "ความประทับใจจากผู้เดินทาง" : "Trusted by Travellers"}
+            {isTh ? "ความประทับใจจากผู้โดยสาร" : "Trusted by Passengers"}
           </h2>
           <p className="text-slate-300 text-sm sm:text-base mt-3 max-w-2xl mx-auto">
             {isTh
@@ -790,7 +790,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                             </p>
                             <p className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600">
                               <ShieldCheck className="w-3 h-3" />
-                              {isTh ? "ผู้เดินทางจริง" : "Verified Rider"}
+                              {isTh ? "ผู้โดยสารจริง" : "Verified Passenger"}
                             </p>
                           </div>
                         </div>
