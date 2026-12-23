@@ -219,8 +219,10 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
 
   const activeRating = hoverRating || rating;
 
-  // Cap marquee at latest 15 reviews so animation stays fast & smooth even with many reviews
-  const marqueeSource = reviews.slice(0, 15);
+  // If there are more than 10 five-star reviews, lock the marquee to those 10 five-star reviews
+  const fiveStarReviews = reviews.filter((r) => r.rating === 5);
+  const marqueeSource =
+    fiveStarReviews.length > 10 ? fiveStarReviews.slice(0, 10) : reviews.slice(0, 15);
   const marqueeHalf: ReviewItem[] = [];
   if (marqueeSource.length > 0) {
     const minCardsPerHalf = 6;
