@@ -699,6 +699,11 @@ export default function BookingForm() {
               className="w-full bg-transparent px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:outline-none text-sm"
             />
           </div>
+          <p className="mt-1.5 text-xs text-slate-500">
+            {language === "th"
+              ? "โปรดระบุเบอร์ที่สามารถติดต่อผ่าน WhatsApp หรือรับสายได้ขณะอยู่ในไทย"
+              : "Please provide a number reachable via WhatsApp or calls while in Thailand."}
+          </p>
           {errors.phoneCountryCode && <p className="mt-1 text-sm text-red-500">{errors.phoneCountryCode}</p>}
           {errors.phone && <p className="mt-1 text-sm text-red-500">{errors.phone}</p>}
         </div>
