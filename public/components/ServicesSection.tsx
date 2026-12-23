@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import GlareHover from "./GlareHover";
 import { useLanguage } from "../context/LanguageContext";
 
@@ -15,10 +14,8 @@ interface ServiceCardProps {
 
 function ServiceCard({ tag, title, slides, isActive }: ServiceCardProps) {
   const [current, setCurrent] = useState(0);
-  const [direction, setDirection] = useState(1);
 
   const go = (idx: number) => {
-    setDirection(idx > current ? 1 : -1);
     setCurrent(idx);
   };
   const goNext = () => go((current + 1) % slides.length);
@@ -65,37 +62,39 @@ function ServiceCard({ tag, title, slides, isActive }: ServiceCardProps) {
       </div>
 
       {/* ── Image carousel ── */}
-      <div className="relative flex-1 aspect-[4/3] bg-black overflow-hidden">
-        {/* Slides */}
-        <AnimatePresence initial={false} custom={direction}>
-          <motion.div
-            key={current}
-            custom={direction}
-            variants={{
-              enter:  (d: number) => ({ x: d > 0 ? "100%" : "-100%", opacity: 0 }),
-              center: { x: 0, opacity: 1 },
-              exit:   (d: number) => ({ x: d > 0 ? "-100%" : "100%", opacity: 0 }),
-            }}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute inset-0 will-change-transform"
-          >
-            <img
-              src={slides[current].src}
-              alt={slides[current].label}
-              className={`w-full h-full object-cover transition-transform duration-700 ease-out will-change-transform ${
-                isActive ? "scale-105" : "group-hover:scale-105"
+      <div className="relative flex-1 aspect-[4/3] bg-[#158470]/30 overflow-hidden">
+        {/* Keep all slides mounted so switching slides never flashes black */}
+        {slides.map((slide, i) => {
+          const isCurrent = i === current;
+          const offsetPct = (i - current) * 100;
+          return (
+            <div
+              key={slide.src}
+              aria-hidden={!isCurrent}
+              style={{
+                transform: `translate3d(${offsetPct}%, 0, 0)`,
+              }}
+              className={`absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                isCurrent ? "z-10" : "z-0 pointer-events-none"
               }`}
-            />
-            {/* Bottom gradient + location label */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent pointer-events-none" />
-            <span className="absolute bottom-12 right-4 text-white/90 text-sm font-semibold drop-shadow-md">
-              {slides[current].label}
-            </span>
-          </motion.div>
-        </AnimatePresence>
+            >
+              <img
+                src={slide.src}
+                alt={slide.label}
+                loading="eager"
+                decoding="async"
+                className={`w-full h-full object-cover transition-transform duration-700 ease-out ${
+                  isCurrent && isActive ? "scale-105" : isCurrent ? "group-hover:scale-105" : ""
+                }`}
+              />
+              {/* Bottom gradient + location label */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent pointer-events-none" />
+              <span className="absolute bottom-12 right-4 text-white/90 text-sm font-semibold drop-shadow-md">
+                {slide.label}
+              </span>
+            </div>
+          );
+        })}
 
         {/* Prev arrow */}
         {slides.length > 1 && (
@@ -104,7 +103,7 @@ function ServiceCard({ tag, title, slides, isActive }: ServiceCardProps) {
               e.stopPropagation();
               goPrev();
             }}
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/30 hover:bg-black/50 backdrop-blur-sm flex items-center justify-center text-white transition-all duration-200"
+            className="absolute z-20 left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 hover:bg-black/65 flex items-center justify-center text-white transition-colors duration-200 cursor-pointer"
             aria-label="Previous"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4">
@@ -120,7 +119,7 @@ function ServiceCard({ tag, title, slides, isActive }: ServiceCardProps) {
               e.stopPropagation();
               goNext();
             }}
-            className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/30 hover:bg-black/50 backdrop-blur-sm flex items-center justify-center text-white transition-all duration-200"
+            className="absolute z-20 right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 hover:bg-black/65 flex items-center justify-center text-white transition-colors duration-200 cursor-pointer"
             aria-label="Next"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4">
@@ -130,7 +129,7 @@ function ServiceCard({ tag, title, slides, isActive }: ServiceCardProps) {
         )}
 
         {/* Dot indicators */}
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+        <div className="absolute z-20 bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
           {slides.map((_, i) => (
             <button
               key={i}
