@@ -892,21 +892,26 @@ export default function BookingForm() {
       )}
 
       {/* Fleet Type */}
-      <div className="space-y-4">
+      <div className="space-y-3 sm:space-y-4">
         <label className="block text-base font-semibold text-slate-700 mb-1">{language === "th" ? "ประเภทรถยนต์" : "Fleet Type"}</label>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
           {FLEET_CATEGORIES.map(cat => {
             const isSelected = cat.isMatch(form.vehicleType) && form.hasSelectedVehicle;
             const priceResult = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, cat.id, form.travelDate);
             return (
               <button key={cat.id} type="button" onClick={() => handleSelectVehicle(cat.id)}
-                className={`flex flex-col items-center gap-2.5 p-4 rounded-2xl border text-center transition-all duration-200 cursor-pointer ${isSelected ? "bg-blue-50 border-[#3668FF] shadow-[0_0_16px_rgba(54,104,255,0.12)]" : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50"}`}>
-                <div>
-                  <div className={`font-bold text-sm sm:text-base ${isSelected ? "text-[#3668FF]" : "text-slate-800"}`}>{language === "th" ? cat.nameTh : cat.nameEn}</div>
-                  <div className={`text-xs mt-0.5 ${isSelected ? "text-[#3668FF]/70" : "text-slate-400"}`}>{language === "th" ? cat.capTh : cat.capEn}</div>
+                className={`flex flex-row sm:flex-col items-center justify-between sm:justify-center gap-3 sm:gap-2.5 px-4 py-3 sm:p-4 rounded-2xl border text-left sm:text-center transition-all duration-200 cursor-pointer ${isSelected ? "bg-blue-50 border-[#3668FF] shadow-[0_0_16px_rgba(54,104,255,0.12)]" : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50"}`}>
+                <div className="flex items-center sm:flex-col gap-3 sm:gap-1 min-w-0">
+                  <div className={`sm:hidden w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0 transition-all ${isSelected ? "border-[#3668FF] bg-[#3668FF]" : "border-slate-300"}`}>
+                    {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                  </div>
+                  <div className="min-w-0">
+                    <div className={`font-bold text-sm sm:text-base ${isSelected ? "text-[#3668FF]" : "text-slate-800"}`}>{language === "th" ? cat.nameTh : cat.nameEn}</div>
+                    <div className={`text-xs mt-0.5 ${isSelected ? "text-[#3668FF]/70" : "text-slate-400"}`}>{language === "th" ? cat.capTh : cat.capEn}</div>
+                  </div>
                 </div>
                 {priceResult && (
-                  <div className={`mt-1 px-3 py-1 rounded-full text-sm font-black shadow-sm border transition-all ${
+                  <div className={`sm:mt-1 px-3 py-1 rounded-full text-xs sm:text-sm font-black shadow-sm border transition-all flex-shrink-0 ${
                     isSelected
                       ? "bg-[#3668FF] text-white border-transparent"
                       : typeof priceResult.price === "number"
@@ -916,7 +921,7 @@ export default function BookingForm() {
                     {formatPrice(priceResult.price)}
                   </div>
                 )}
-                <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-all ${isSelected ? "border-[#3668FF] bg-[#3668FF]" : "border-slate-300"}`}>
+                <div className={`hidden sm:flex w-4 h-4 rounded-full border items-center justify-center transition-all ${isSelected ? "border-[#3668FF] bg-[#3668FF]" : "border-slate-300"}`}>
                   {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                 </div>
               </button>
@@ -925,17 +930,19 @@ export default function BookingForm() {
         </div>
 
         {["sedan_s", "sedan_m", "sedan_l"].includes(form.vehicleType) && form.hasSelectedVehicle && (
-          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 mt-3">
-            <div className="grid grid-cols-3 gap-3">
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 sm:p-4 mt-2.5 sm:mt-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
               {SEDAN_SIZES.map(s => {
                 const isSelected = form.vehicleType === s.id;
                 const priceResult = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, s.id, form.travelDate);
                 return (
                   <button key={s.id} type="button" onClick={() => handleSelectVehicle(s.id)}
-                    className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border text-center transition-all cursor-pointer ${isSelected ? "bg-white border-[#3668FF] shadow-[0_0_12px_rgba(54,104,255,0.12)]" : "bg-white border-slate-200 hover:border-slate-300"}`}>
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm ${isSelected ? "bg-[#3668FF] text-white" : "bg-slate-100 text-slate-600"}`}>{s.label}</div>
-                    <div className={`text-xs font-semibold ${isSelected ? "text-[#3668FF]" : "text-slate-600"}`}>{language === "th" ? s.descTh : s.descEn}</div>
-                    {priceResult && <div className="text-xs sm:text-sm font-bold text-emerald-700">{formatPrice(priceResult.price)}</div>}
+                    className={`flex flex-row sm:flex-col items-center justify-between sm:justify-center gap-2.5 sm:gap-1.5 px-3.5 py-2.5 sm:p-3 rounded-xl border text-left sm:text-center transition-all cursor-pointer ${isSelected ? "bg-white border-[#3668FF] shadow-[0_0_12px_rgba(54,104,255,0.12)]" : "bg-white border-slate-200 hover:border-slate-300"}`}>
+                    <div className="flex items-center sm:flex-col gap-2.5 sm:gap-1.5 min-w-0">
+                      <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-black text-xs sm:text-sm flex-shrink-0 ${isSelected ? "bg-[#3668FF] text-white" : "bg-slate-100 text-slate-600"}`}>{s.label}</div>
+                      <div className={`text-xs font-semibold ${isSelected ? "text-[#3668FF]" : "text-slate-600"}`}>{language === "th" ? s.descTh : s.descEn}</div>
+                    </div>
+                    {priceResult && <div className="text-xs sm:text-sm font-bold text-emerald-700 flex-shrink-0">{formatPrice(priceResult.price)}</div>}
                   </button>
                 );
               })}
