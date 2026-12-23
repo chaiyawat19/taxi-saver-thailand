@@ -80,6 +80,8 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
   // View all modal state
   const [showAllModal, setShowAllModal] = useState<boolean>(false);
   const [starFilter, setStarFilter] = useState<number | null>(null);
+  const [dateRange, setDateRange] = useState<"all" | "7d" | "30d">("all");
+  const [dateSort, setDateSort] = useState<"newest" | "oldest">("newest");
   const [visibleCount, setVisibleCount] = useState<number>(10);
 
   // Form state
@@ -219,10 +221,8 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
 
   const activeRating = hoverRating || rating;
 
-  // If there are more than 10 five-star reviews, lock the marquee to those 10 five-star reviews
-  const fiveStarReviews = reviews.filter((r) => r.rating === 5);
-  const marqueeSource =
-    fiveStarReviews.length > 10 ? fiveStarReviews.slice(0, 10) : reviews.slice(0, 15);
+  // Show latest 15 approved reviews in marquee
+  const marqueeSource = reviews.slice(0, 15);
   const marqueeHalf: ReviewItem[] = [];
   if (marqueeSource.length > 0) {
     const minCardsPerHalf = 6;
@@ -233,8 +233,22 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
   const marqueeDurationSec = Math.max(48, marqueeHalf.length * 9);
   const marqueeDurationMobileSec = Math.max(18, Math.round(marqueeDurationSec * 0.42));
 
-  const filteredReviews =
-    starFilter === null ? reviews : reviews.filter((r) => r.rating === starFilter);
+  const nowMs = Date.now();
+  const filteredReviews = reviews
+    .filter((r) => (starFilter === null ? true : r.rating === starFilter))
+    .filter((r) => {
+      if (dateRange === "all") return true;
+      const ts = new Date(r.createdAt).getTime();
+      if (Number.isNaN(ts)) return false;
+      const maxAgeDays = dateRange === "7d" ? 7 : 30;
+      return nowMs - ts <= maxAgeDays * 24 * 60 * 60 * 1000;
+    })
+    .slice()
+    .sort((a, b) => {
+      const ta = new Date(a.createdAt).getTime() || 0;
+      const tb = new Date(b.createdAt).getTime() || 0;
+      return dateSort === "newest" ? tb - ta : ta - tb;
+    });
 
   const renderReviewCard = (rev: ReviewItem, keyPrefix: string, idx: number) => (
     <div
@@ -415,6 +429,8 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                   type="button"
                   onClick={() => {
                     setStarFilter(null);
+                    setDateRange("all");
+                    setDateSort("newest");
                     setVisibleCount(10);
                     setShowAllModal(true);
                   }}
@@ -710,45 +726,95 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                 </button>
               </div>
 
-              {/* Star Filter Bar */}
-              <div className="flex flex-wrap items-center gap-2 px-6 py-3.5 border-b border-slate-100 bg-white">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStarFilter(null);
-                    setVisibleCount(10);
-                  }}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
-                    starFilter === null
-                      ? "bg-[#1DA58C] text-white border-[#1DA58C]"
-                      : "bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300"
-                  }`}
-                >
-                  {isTh ? `ทั้งหมด (${reviews.length})` : `All (${reviews.length})`}
-                </button>
-                {[5, 4, 3, 2, 1].map((star) => {
-                  const count = reviews.filter((r) => r.rating === star).length;
-                  if (count === 0) return null;
-                  return (
-                    <button
-                      key={star}
-                      type="button"
-                      onClick={() => {
-                        setStarFilter(star);
-                        setVisibleCount(10);
-                      }}
-                      className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
-                        starFilter === star
-                          ? "bg-amber-50 text-amber-800 border-amber-400"
-                          : "bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300"
-                      }`}
-                    >
-                      <span>{star}</span>
-                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                      <span>({count})</span>
-                    </button>
-                  );
-                })}
+              {/* Star & Date Filter Bar */}
+              <div className="px-6 py-3.5 border-b border-slate-100 bg-white space-y-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStarFilter(null);
+                      setVisibleCount(10);
+                    }}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                      starFilter === null
+                        ? "bg-[#1DA58C] text-white border-[#1DA58C]"
+                        : "bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300"
+                    }`}
+                  >
+                    {isTh ? `ทั้งหมด (${reviews.length})` : `All (${reviews.length})`}
+                  </button>
+                  {[5, 4, 3, 2, 1].map((star) => {
+                    const count = reviews.filter((r) => r.rating === star).length;
+                    if (count === 0) return null;
+                    return (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => {
+                          setStarFilter(star);
+                          setVisibleCount(10);
+                        }}
+                        className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                          starFilter === star
+                            ? "bg-amber-50 text-amber-800 border-amber-400"
+                            : "bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300"
+                        }`}
+                      >
+                        <span>{star}</span>
+                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                        <span>({count})</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Date range + Sort controls */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(
+                      [
+                        { id: "all", th: "ทุกช่วงเวลา", en: "All time" },
+                        { id: "7d", th: "7 วันล่าสุด", en: "Last 7 days" },
+                        { id: "30d", th: "30 วันล่าสุด", en: "Last 30 days" },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setDateRange(opt.id);
+                          setVisibleCount(10);
+                        }}
+                        className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
+                          dateRange === opt.id
+                            ? "bg-slate-900 text-white border-slate-900"
+                            : "bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300"
+                        }`}
+                      >
+                        {isTh ? opt.th : opt.en}
+                      </button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDateSort((prev) => (prev === "newest" ? "oldest" : "newest"))
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer"
+                  >
+                    <span>{isTh ? "เรียง:" : "Sort:"}</span>
+                    <span className="font-bold text-[#1DA58C]">
+                      {dateSort === "newest"
+                        ? isTh
+                          ? "ล่าสุดก่อน"
+                          : "Newest first"
+                        : isTh
+                        ? "เก่าสุดก่อน"
+                        : "Oldest first"}
+                    </span>
+                  </button>
+                </div>
               </div>
 
               {/* Modal Body */}
@@ -756,6 +822,13 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                 data-lenis-prevent
                 className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 bg-slate-50/50"
               >
+                {filteredReviews.length === 0 ? (
+                  <div className="text-center py-12 text-slate-500 text-sm">
+                    {isTh
+                      ? "ไม่พบรีวิวในช่วงวันที่และคะแนนที่เลือก"
+                      : "No reviews match the selected rating and date filter."}
+                  </div>
+                ) : (
                 <div className="columns-1 sm:columns-2 gap-4 space-y-4">
                   {filteredReviews.slice(0, visibleCount).map((rev) => (
                     <div
@@ -809,6 +882,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                     </div>
                   ))}
                 </div>
+                )}
 
                 {filteredReviews.length > visibleCount && (
                   <div className="mt-6 flex justify-center">
