@@ -88,10 +88,21 @@ const FLEET_CATEGORIES = [
   { id: "van" as VehicleType, nameTh: "รถตู้ VIP (Van)", nameEn: "Van", capTh: "ผู้โดยสาร 4–6 ท่าน", capEn: "4–6 passengers", isMatch: (v: VehicleType) => v === "van" },
 ];
 
+const VEHICLE_LIMITS: Record<
+  VehicleType,
+  { name: string; maxPassengers: number; maxLargeLuggage: number; maxSmallLuggage: number }
+> = {
+  sedan_s: { name: "Sedan S", maxPassengers: 2, maxLargeLuggage: 2, maxSmallLuggage: 2 },
+  sedan_m: { name: "Sedan M", maxPassengers: 3, maxLargeLuggage: 3, maxSmallLuggage: 3 },
+  sedan_l: { name: "Sedan L", maxPassengers: 3, maxLargeLuggage: 3, maxSmallLuggage: 3 },
+  suv: { name: "SUV", maxPassengers: 4, maxLargeLuggage: 4, maxSmallLuggage: 4 },
+  van: { name: "VIP Van", maxPassengers: 6, maxLargeLuggage: 4, maxSmallLuggage: 6 },
+};
+
 const SEDAN_SIZES: { id: VehicleType; label: string; descTh: string; descEn: string }[] = [
   { id: "sedan_s", label: "S", descTh: "1–2 ท่าน · 2 ใหญ่ 2 เล็ก", descEn: "1–2 pax · 2L + 2S bags" },
-  { id: "sedan_m", label: "M", descTh: "คอมฟอร์ต · 3 ใบ", descEn: "Comfort · 3 bags" },
-  { id: "sedan_l", label: "L", descTh: "ผู้บริหาร · 3 ใบ", descEn: "Executive · 3 bags" },
+  { id: "sedan_m", label: "M", descTh: "1–3 ท่าน · 3 ใหญ่ 3 เล็ก", descEn: "1–3 pax · 3L + 3S bags" },
+  { id: "sedan_l", label: "L", descTh: "1–3 ท่าน · 3 ใหญ่ 3 เล็ก", descEn: "1–3 pax · 3L + 3S bags" },
 ];
 
 const PREDEFINED_COUNTRY_CODES = [
@@ -500,13 +511,18 @@ export default function BookingForm() {
         errs.dropoffAddress = isTh ? "กรุณาระบุชื่อโรงแรมหรือที่อยู่ปลายทาง" : "Please specify the hotel name or address.";
       }
     } else if (s === 3) {
-      if (form.vehicleType === "sedan_s" && form.adults + form.children > 2) {
-        errs.passengers = isTh ? "Sedan S รองรับผู้โดยสารสูงสุด 2 ท่าน" : "Sedan S supports a maximum of 2 passengers.";
+      const limits = VEHICLE_LIMITS[form.vehicleType];
+      if (form.adults + form.children > limits.maxPassengers) {
+        errs.passengers = isTh
+          ? `${limits.name} รองรับผู้โดยสารสูงสุด ${limits.maxPassengers} ท่าน`
+          : `${limits.name} supports a maximum of ${limits.maxPassengers} passengers.`;
       }
       if (form.largeLuggage === 0 && form.smallLuggage === 0) {
         errs.luggage = isTh ? "กรุณาระบุจำนวนสัมภาระ อย่างน้อย 1 ใบ" : "Please specify your luggage count (at least 1 luggage is required).";
-      } else if (form.vehicleType === "sedan_s" && (form.largeLuggage > 2 || form.smallLuggage > 2)) {
-        errs.luggage = isTh ? "Sedan S รองรับกระเป๋าใหญ่สูงสุด 2 ใบ และกระเป๋าเล็กสูงสุด 2 ใบ" : "Sedan S supports up to 2 large bags and 2 small bags.";
+      } else if (form.largeLuggage > limits.maxLargeLuggage || form.smallLuggage > limits.maxSmallLuggage) {
+        errs.luggage = isTh
+          ? `${limits.name} รองรับกระเป๋าใหญ่สูงสุด ${limits.maxLargeLuggage} ใบ และกระเป๋าเล็กสูงสุด ${limits.maxSmallLuggage} ใบ`
+          : `${limits.name} supports up to ${limits.maxLargeLuggage} large bags and ${limits.maxSmallLuggage} small bags.`;
       }
     }
     setErrors(errs);
@@ -797,8 +813,24 @@ export default function BookingForm() {
     </div>
   );
 
+  const handleSelectVehicle = (vt: VehicleType) => {
+    const limits = VEHICLE_LIMITS[vt];
+    const clampedAdults = Math.min(form.adults, limits.maxPassengers);
+    const clampedChildren = Math.min(form.children, Math.max(0, limits.maxPassengers - clampedAdults));
+    setMany({
+      vehicleType: vt,
+      hasSelectedVehicle: true,
+      adults: clampedAdults,
+      children: clampedChildren,
+      largeLuggage: Math.min(form.largeLuggage, limits.maxLargeLuggage),
+      smallLuggage: Math.min(form.smallLuggage, limits.maxSmallLuggage),
+    });
+  };
+
   // ── Step 3: Vehicle & Details ─────────────────────────────────────────────
-  const renderStep3 = () => (
+  const renderStep3 = () => {
+    const currentLimits = VEHICLE_LIMITS[form.vehicleType];
+    return (
     <div className="space-y-8">
       {isNewYearPeakDate(form.travelDate) && (
         <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
@@ -826,22 +858,7 @@ export default function BookingForm() {
             const isSelected = cat.isMatch(form.vehicleType) && form.hasSelectedVehicle;
             const priceResult = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, cat.id, form.travelDate);
             return (
-              <button key={cat.id} type="button" onClick={() => {
-                if (cat.id === "sedan_s") {
-                  const clampedAdults = Math.min(form.adults, 2);
-                  const clampedChildren = Math.min(form.children, Math.max(0, 2 - clampedAdults));
-                  setMany({
-                    vehicleType: cat.id,
-                    hasSelectedVehicle: true,
-                    adults: clampedAdults,
-                    children: clampedChildren,
-                    largeLuggage: Math.min(form.largeLuggage, 2),
-                    smallLuggage: Math.min(form.smallLuggage, 2),
-                  });
-                } else {
-                  setMany({ vehicleType: cat.id, hasSelectedVehicle: true });
-                }
-              }}
+              <button key={cat.id} type="button" onClick={() => handleSelectVehicle(cat.id)}
                 className={`flex flex-col items-center gap-2.5 p-4 rounded-2xl border text-center transition-all duration-200 cursor-pointer ${isSelected ? "bg-blue-50 border-[#3668FF] shadow-[0_0_16px_rgba(54,104,255,0.12)]" : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50"}`}>
                 <div>
                   <div className={`font-bold text-sm sm:text-base ${isSelected ? "text-[#3668FF]" : "text-slate-800"}`}>{language === "th" ? cat.nameTh : cat.nameEn}</div>
@@ -873,22 +890,7 @@ export default function BookingForm() {
                 const isSelected = form.vehicleType === s.id;
                 const priceResult = getPrice(form.pickupRegion, form.dropoffRegion, form.pickupUpcountryCity, s.id, form.travelDate);
                 return (
-                  <button key={s.id} type="button" onClick={() => {
-                    if (s.id === "sedan_s") {
-                      const clampedAdults = Math.min(form.adults, 2);
-                      const clampedChildren = Math.min(form.children, Math.max(0, 2 - clampedAdults));
-                      setMany({
-                        vehicleType: s.id,
-                        hasSelectedVehicle: true,
-                        adults: clampedAdults,
-                        children: clampedChildren,
-                        largeLuggage: Math.min(form.largeLuggage, 2),
-                        smallLuggage: Math.min(form.smallLuggage, 2),
-                      });
-                    } else {
-                      setMany({ vehicleType: s.id, hasSelectedVehicle: true });
-                    }
-                  }}
+                  <button key={s.id} type="button" onClick={() => handleSelectVehicle(s.id)}
                     className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border text-center transition-all cursor-pointer ${isSelected ? "bg-white border-[#3668FF] shadow-[0_0_12px_rgba(54,104,255,0.12)]" : "bg-white border-slate-200 hover:border-slate-300"}`}>
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm ${isSelected ? "bg-[#3668FF] text-white" : "bg-slate-100 text-slate-600"}`}>{s.label}</div>
                     <div className={`text-xs font-semibold ${isSelected ? "text-[#3668FF]" : "text-slate-600"}`}>{language === "th" ? s.descTh : s.descEn}</div>
@@ -931,9 +933,11 @@ export default function BookingForm() {
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label className="block text-base font-semibold text-slate-700">{language === "th" ? "จำนวนผู้โดยสาร" : "Passengers"} <span className="text-red-500">*</span></label>
-          {form.vehicleType === "sedan_s" && (
-            <span className="text-xs font-medium text-slate-500">{language === "th" ? "Sedan S สูงสุด 2 ท่าน" : "Sedan S max 2 passengers"}</span>
-          )}
+          <span className="text-xs font-medium text-slate-500">
+            {language === "th"
+              ? `${currentLimits.name} สูงสุด ${currentLimits.maxPassengers} ท่าน`
+              : `${currentLimits.name} max ${currentLimits.maxPassengers} passengers`}
+          </span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <CounterRow
@@ -941,10 +945,10 @@ export default function BookingForm() {
             title={language === "th" ? "ผู้ใหญ่" : "Adults"}
             value={form.adults}
             disableMinus={form.adults <= 1}
-            disablePlus={form.vehicleType === "sedan_s" && form.adults + form.children >= 2}
+            disablePlus={form.adults + form.children >= currentLimits.maxPassengers}
             onMinus={() => set("adults", Math.max(1, form.adults - 1))}
             onPlus={() => {
-              if (form.vehicleType === "sedan_s" && form.adults + form.children >= 2) return;
+              if (form.adults + form.children >= currentLimits.maxPassengers) return;
               set("adults", form.adults + 1);
             }}
           />
@@ -953,10 +957,10 @@ export default function BookingForm() {
             title={language === "th" ? "เด็ก" : "Children"}
             value={form.children}
             disableMinus={form.children <= 0}
-            disablePlus={form.vehicleType === "sedan_s" && form.adults + form.children >= 2}
+            disablePlus={form.adults + form.children >= currentLimits.maxPassengers}
             onMinus={() => set("children", Math.max(0, form.children - 1))}
             onPlus={() => {
-              if (form.vehicleType === "sedan_s" && form.adults + form.children >= 2) return;
+              if (form.adults + form.children >= currentLimits.maxPassengers) return;
               set("children", form.children + 1);
             }}
           />
@@ -967,9 +971,11 @@ export default function BookingForm() {
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label className="block text-base font-semibold text-slate-700">{language === "th" ? "ข้อมูลกระเป๋าสัมภาระ" : "Luggage"} <span className="text-red-500">*</span></label>
-          {form.vehicleType === "sedan_s" && (
-            <span className="text-xs font-medium text-slate-500">{language === "th" ? "Sedan S สูงสุด ใบใหญ่ 2 / ใบเล็ก 2" : "Sedan S max 2 large / 2 small"}</span>
-          )}
+          <span className="text-xs font-medium text-slate-500">
+            {language === "th"
+              ? `${currentLimits.name} สูงสุด ใบใหญ่ ${currentLimits.maxLargeLuggage} / ใบเล็ก ${currentLimits.maxSmallLuggage}`
+              : `${currentLimits.name} max ${currentLimits.maxLargeLuggage} large / ${currentLimits.maxSmallLuggage} small`}
+          </span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <CounterRow
@@ -978,10 +984,10 @@ export default function BookingForm() {
             desc={language === "th" ? "ขนาด 24 นิ้วขึ้นไป" : "24\" or larger"}
             value={form.largeLuggage}
             disableMinus={form.largeLuggage <= 0}
-            disablePlus={form.vehicleType === "sedan_s" && form.largeLuggage >= 2}
+            disablePlus={form.largeLuggage >= currentLimits.maxLargeLuggage}
             onMinus={() => set("largeLuggage", Math.max(0, form.largeLuggage - 1))}
             onPlus={() => {
-              if (form.vehicleType === "sedan_s" && form.largeLuggage >= 2) return;
+              if (form.largeLuggage >= currentLimits.maxLargeLuggage) return;
               set("largeLuggage", form.largeLuggage + 1);
             }}
           />
@@ -991,10 +997,10 @@ export default function BookingForm() {
             desc={language === "th" ? "ถือขึ้นเครื่อง / เป้" : "Hand-carry"}
             value={form.smallLuggage}
             disableMinus={form.smallLuggage <= 0}
-            disablePlus={form.vehicleType === "sedan_s" && form.smallLuggage >= 2}
+            disablePlus={form.smallLuggage >= currentLimits.maxSmallLuggage}
             onMinus={() => set("smallLuggage", Math.max(0, form.smallLuggage - 1))}
             onPlus={() => {
-              if (form.vehicleType === "sedan_s" && form.smallLuggage >= 2) return;
+              if (form.smallLuggage >= currentLimits.maxSmallLuggage) return;
               set("smallLuggage", form.smallLuggage + 1);
             }}
           />
@@ -1028,6 +1034,7 @@ export default function BookingForm() {
       </div>
     </div>
   );
+  };
 
   // ── Step 4: Summary & Submit ──────────────────────────────────────────────
   const renderStep4 = () => {

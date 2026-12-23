@@ -42,7 +42,7 @@ export default function VehiclesSection() {
       features: [
         "✦ เหมาะสำหรับผู้โดยสาร 1-3 ท่าน",
         "✦ ระบบปรับอากาศระดับพรีเมียม",
-        "✦ บรรจุกระเป๋าเดินทางใบใหญ่ได้ 3 ใบ",
+        "✦ บรรจุกระเป๋าใหญ่ 3 ใบ + กระเป๋าเล็ก 3 ใบ",
       ]
     },
     sedan_l: {
@@ -55,7 +55,7 @@ export default function VehiclesSection() {
       features: [
         "✦ เหมาะสำหรับผู้โดยสาร 1-3 ท่าน",
         "✦ ความเงียบและความกว้างขวางระดับผู้บริหาร",
-        "✦ บรรจุกระเป๋าเดินทางใบใหญ่ได้ 3 ใบ",
+        "✦ บรรจุกระเป๋าใหญ่ 3 ใบ + กระเป๋าเล็ก 3 ใบ",
       ]
     },
     suv: {
@@ -68,7 +68,7 @@ export default function VehiclesSection() {
       features: [
         "✦ เหมาะสำหรับผู้โดยสาร 1-4 ท่าน",
         "✦ ระบบปรับอากาศแยกส่วนหน้าหลัง",
-        "✦ บรรจุกระเป๋าเดินทางใบใหญ่ได้ 4 ใบ",
+        "✦ บรรจุกระเป๋าใหญ่ 4 ใบ + กระเป๋าเล็ก 4 ใบ",
       ]
     },
     van: {
@@ -80,7 +80,7 @@ export default function VehiclesSection() {
       image: "/images/vehicle-type/alphard.webp",
       features: [
         "✦ เหมาะสำหรับผู้โดยสาร 4-6 ท่าน",
-        "✦ บรรจุกระเป๋าเดินทางใบใหญ่ได้ 3-4 ใบ",
+        "✦ บรรจุกระเป๋าใหญ่ 4 ใบ + กระเป๋าเล็ก 6 ใบ",
         "✦ เบาะ VIP และพื้นที่วางขากว้างขวางมาก",
         "✦ แนะนำสำหรับทริปท่องเที่ยวแบบหมู่คณะ"
       ]
@@ -109,7 +109,7 @@ export default function VehiclesSection() {
       features: [
         "✦ Best for 1-3 passengers",
         "✦ Premium Air Conditioning",
-        "✦ Fits 3 large luggage bags",
+        "✦ Fits 3 large + 3 small luggage bags",
       ]
     },
     sedan_l: {
@@ -122,7 +122,7 @@ export default function VehiclesSection() {
       features: [
         "✦ Best for 1-3 passengers",
         "✦ Executive comfort & legroom",
-        "✦ Fits 3 large luggage bags",
+        "✦ Fits 3 large + 3 small luggage bags",
       ]
     },
     suv: {
@@ -135,7 +135,7 @@ export default function VehiclesSection() {
       features: [
         "✦ Best for 1-4 passengers",
         "✦ Dual Zone Air Conditioning",
-        "✦ Fits 4 large luggage bags",
+        "✦ Fits 4 large + 4 small luggage bags",
       ]
     },
     van: {
@@ -147,7 +147,7 @@ export default function VehiclesSection() {
       image: "/images/vehicle-type/alphard.webp",
       features: [
         "✦ Best for 4-6 passengers",
-        "✦ Fits 3-4 large luggage bags",
+        "✦ Fits 4 large + 6 small luggage bags",
         "✦ Plenty of legroom & VIP seats",
         "✦ Recommended for group tours"
       ]
