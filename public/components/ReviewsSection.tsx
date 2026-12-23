@@ -94,11 +94,16 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
 
   useEffect(() => {
     if (!showAllModal) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setShowAllModal(false);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [showAllModal]);
 
   useEffect(() => {
@@ -749,12 +754,15 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
               </div>
 
               {/* Modal Body */}
-              <div className="flex-1 overflow-y-auto p-6 bg-slate-50/50">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div
+                data-lenis-prevent
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 bg-slate-50/50"
+              >
+                <div className="columns-1 sm:columns-2 gap-4 space-y-4">
                   {filteredReviews.slice(0, visibleCount).map((rev) => (
                     <div
                       key={`modal-${rev.id}`}
-                      className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between gap-4"
+                      className="break-inside-avoid bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between gap-4"
                     >
                       <div className="space-y-3">
                         <div className="flex items-center justify-between gap-2">
