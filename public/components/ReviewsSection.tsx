@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Star, Send, CheckCircle2, MapPin, MessageSquareQuote, AlertCircle } from "lucide-react";
+import { Star, Send, CheckCircle2, MessageSquareQuote, AlertCircle } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 
 interface ReviewItem {
@@ -10,21 +10,10 @@ interface ReviewItem {
   createdAt: string;
   name: string;
   rating: number;
-  route?: string;
   comment: string;
 }
 
 const REVIEWS_API_URL = process.env.NEXT_PUBLIC_REVIEWS_SHEET_URL || "";
-
-const ROUTE_OPTIONS = [
-  { value: "", labelTh: "เลือกเส้นทาง (ไม่บังคับ)", labelEn: "Select route (optional)" },
-  { value: "BKK → Bangkok", labelTh: "สุวรรณภูมิ (BKK) → กรุงเทพฯ", labelEn: "Suvarnabhumi (BKK) → Bangkok" },
-  { value: "BKK → Pattaya", labelTh: "สุวรรณภูมิ (BKK) → พัทยา", labelEn: "Suvarnabhumi (BKK) → Pattaya" },
-  { value: "BKK → Hua Hin", labelTh: "สุวรรณภูมิ (BKK) → หัวหิน", labelEn: "Suvarnabhumi (BKK) → Hua Hin" },
-  { value: "DMK → Bangkok", labelTh: "ดอนเมือง (DMK) → กรุงเทพฯ", labelEn: "Don Mueang (DMK) → Bangkok" },
-  { value: "DMK → Pattaya", labelTh: "ดอนเมือง (DMK) → พัทยา", labelEn: "Don Mueang (DMK) → Pattaya" },
-  { value: "Other", labelTh: "เส้นทางอื่น ๆ", labelEn: "Other route" },
-];
 
 export default function ReviewsSection() {
   const { language } = useLanguage();
@@ -39,7 +28,6 @@ export default function ReviewsSection() {
   const [rating, setRating] = useState<number>(5);
   const [hoverRating, setHoverRating] = useState<number>(0);
   const [name, setName] = useState<string>("");
-  const [route, setRoute] = useState<string>("");
   const [comment, setComment] = useState<string>("");
   const [website, setWebsite] = useState<string>(""); // Honeypot
   const [submitting, setSubmitting] = useState<boolean>(false);
@@ -121,7 +109,6 @@ export default function ReviewsSection() {
         body: JSON.stringify({
           name: name.trim(),
           rating,
-          route,
           comment: comment.trim(),
           website,
         }),
@@ -130,7 +117,6 @@ export default function ReviewsSection() {
       if (data?.ok) {
         setSubmitStatus("success");
         setName("");
-        setRoute("");
         setComment("");
         setRating(5);
       } else {
@@ -229,25 +215,17 @@ export default function ReviewsSection() {
                       className="bg-white rounded-2xl p-5 shadow-lg border border-white/40 flex flex-col justify-between gap-4"
                     >
                       <div className="space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-0.5">
-                            {[1, 2, 3, 4, 5].map((star) => (
-                              <Star
-                                key={star}
-                                className={`w-4 h-4 ${
-                                  star <= rev.rating
-                                    ? "fill-amber-400 text-amber-400"
-                                    : "text-slate-200"
-                                }`}
-                              />
-                            ))}
-                          </div>
-                          {rev.route && (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1DA58C] bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-0.5">
-                              <MapPin className="w-3 h-3" />
-                              {rev.route}
-                            </span>
-                          )}
+                        <div className="flex items-center gap-0.5">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <Star
+                              key={star}
+                              className={`w-4 h-4 ${
+                                star <= rev.rating
+                                  ? "fill-amber-400 text-amber-400"
+                                  : "text-slate-200"
+                              }`}
+                            />
+                          ))}
                         </div>
                         <p className="text-slate-700 text-sm leading-relaxed">
                           &ldquo;{rev.comment}&rdquo;
@@ -363,25 +341,6 @@ export default function ReviewsSection() {
                     placeholder={isTh ? "เช่น คุณธนพล / Sarah K." : "e.g. Sarah K. / Thanapol"}
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#1DA58C] focus:ring-2 focus:ring-[#1DA58C]/15"
                   />
-                </div>
-
-                {/* Route */}
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                    {isTh ? "เส้นทางที่เดินทาง" : "Route"}
-                  </label>
-                  <select
-                    suppressHydrationWarning
-                    value={route}
-                    onChange={(e) => setRoute(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#1DA58C] focus:ring-2 focus:ring-[#1DA58C]/15"
-                  >
-                    {ROUTE_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {isTh ? opt.labelTh : opt.labelEn}
-                      </option>
-                    ))}
-                  </select>
                 </div>
 
                 {/* Comment */}
