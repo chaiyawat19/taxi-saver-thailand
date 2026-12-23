@@ -239,9 +239,9 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
   const renderReviewCard = (rev: ReviewItem, keyPrefix: string, idx: number) => (
     <div
       key={`${keyPrefix}-${rev.id}-${idx}`}
-      className="w-[280px] sm:w-[340px] h-[215px] sm:h-[225px] flex-shrink-0 bg-white/[0.98] rounded-2xl p-5 shadow-[0_8px_22px_rgba(0,0,0,0.14)] border border-white/60 flex flex-col justify-between gap-4 transition-transform duration-300 hover:-translate-y-1.5 hover:shadow-[0_14px_28px_rgba(0,0,0,0.18)]"
+      className="w-[280px] sm:w-[340px] h-[236px] sm:h-[244px] flex-shrink-0 bg-white/[0.98] rounded-2xl p-5 shadow-[0_8px_22px_rgba(0,0,0,0.14)] border border-white/60 flex flex-col gap-3 transition-transform duration-300 hover:-translate-y-1.5 hover:shadow-[0_14px_28px_rgba(0,0,0,0.18)]"
     >
-      <div className="space-y-3">
+      <div className="flex-1 min-h-0 space-y-3 overflow-hidden">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-0.5">
             {[1, 2, 3, 4, 5].map((star) => (
@@ -263,7 +263,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
         </p>
       </div>
 
-      <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
+      <div className="mt-auto shrink-0 flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
         <div className="flex items-center gap-2.5 min-w-0">
           <div
             className={`w-8 h-8 rounded-full bg-gradient-to-br ${getAvatarGradient(rev.name)} flex items-center justify-center text-white text-xs font-extrabold flex-shrink-0 shadow-sm`}
