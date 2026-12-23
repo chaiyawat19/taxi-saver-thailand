@@ -240,7 +240,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
   const renderReviewCard = (rev: ReviewItem, keyPrefix: string, idx: number) => (
     <div
       key={`${keyPrefix}-${rev.id}-${idx}`}
-      className="w-[300px] sm:w-[340px] flex-shrink-0 bg-white/[0.97] rounded-2xl p-5 shadow-[0_12px_30px_rgba(0,0,0,0.28)] border border-white/60 flex flex-col justify-between gap-4 transition-transform duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_36px_rgba(29,165,140,0.25)]"
+      className="w-[300px] sm:w-[340px] flex-shrink-0 bg-white/[0.98] rounded-2xl p-5 shadow-[0_8px_22px_rgba(0,0,0,0.14)] border border-white/60 flex flex-col justify-between gap-4 transition-transform duration-300 hover:-translate-y-1.5 hover:shadow-[0_14px_28px_rgba(0,0,0,0.18)]"
     >
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
@@ -387,7 +387,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
             ) : (
               <>
                 {/* Mobile: manual horizontal swipe */}
-                <div className="md:hidden flex gap-4 overflow-x-auto snap-x snap-mandatory px-6 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="md:hidden flex gap-4 overflow-x-auto snap-x snap-mandatory px-6 pt-4 pb-8 -mb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {marqueeSource.map((rev, idx) => (
                     <div key={`mobile-${rev.id}-${idx}`} className="snap-center flex-shrink-0">
                       {renderReviewCard(rev, "m", idx)}
@@ -396,7 +396,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                 </div>
 
                 {/* Desktop: infinite left-to-right marquee (pauses on hover) */}
-                <div className="hidden md:block reviews-marquee-wrapper overflow-hidden py-3">
+                <div className="hidden md:block reviews-marquee-wrapper overflow-hidden pt-5 pb-10 -mb-7">
                   <div
                     className="reviews-marquee-track"
                     style={
