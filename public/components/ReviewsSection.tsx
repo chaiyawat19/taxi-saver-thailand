@@ -147,9 +147,9 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
 
   const ratingLabel = (val: number) => {
     if (isTh) {
-      return ["", "😕 ควรปรับปรุง", "🙂 พอใช้", "😌 ปานกลาง", "😊 ดีมาก", "🤩 ยอดเยี่ยม"][val] || "";
+      return ["", "ควรปรับปรุง", "พอใช้", "ปานกลาง", "ดีมาก", "ยอดเยี่ยม"][val] || "";
     }
-    return ["", "😕 Poor", "🙂 Fair", "😌 Good", "😊 Very Good", "🤩 Excellent"][val] || "";
+    return ["", "Poor", "Fair", "Good", "Very Good", "Excellent"][val] || "";
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -291,7 +291,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
   return (
     <section
       id="reviews"
-      className="relative w-full bg-gradient-to-b from-[#07131E] via-[#0D2133] to-[#07131E] overflow-hidden scroll-mt-20"
+      className="relative w-full bg-[#1DA58C] overflow-hidden scroll-mt-20"
     >
       <style>{`
         @keyframes reviewsMarqueeLTR {
@@ -313,9 +313,14 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
         }
       `}</style>
 
-      {/* Subtle glowing background accents */}
-      <div className="absolute -top-24 left-1/4 w-96 h-96 bg-[#1DA58C]/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-24 right-1/4 w-96 h-96 bg-[#3668FF]/15 rounded-full blur-3xl pointer-events-none" />
+      {/* Dot texture */}
+      <div
+        className="absolute inset-0 opacity-[0.04] pointer-events-none"
+        style={{
+          backgroundImage: "radial-gradient(circle, #ffffff 1px, transparent 1px)",
+          backgroundSize: "30px 30px",
+        }}
+      />
 
       <div className="relative py-20 md:py-24">
         {/* Header */}
@@ -326,35 +331,31 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
           transition={{ duration: 0.6 }}
           className="max-w-[1400px] mx-auto px-6 md:px-12 xl:px-16 text-center mb-12"
         >
-          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-300 bg-emerald-500/10 border border-emerald-400/25 rounded-full px-4 py-1.5 mb-4">
-            <MessageSquareQuote className="w-3.5 h-3.5" />
-            {isTh ? "รีวิวจากลูกค้า" : "Customer Reviews"}
-          </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white leading-tight">
             {isTh ? "ความประทับใจจากผู้โดยสาร" : "Trusted by Passengers"}
           </h2>
-          <p className="text-slate-300 text-sm sm:text-base mt-3 max-w-2xl mx-auto">
+          <p className="text-white/80 text-sm sm:text-base mt-3 max-w-2xl mx-auto">
             {isTh
               ? "แบ่งปันประสบการณ์การเดินทางกับ Taxi Saver Thailand เพื่อช่วยให้ผู้เดินทางท่านอื่นมั่นใจยิ่งขึ้น"
               : "Share your ride experience with Taxi Saver Thailand to help fellow travellers book with confidence."}
           </p>
 
           {totalCount > 0 && (
-            <div className="inline-flex items-center gap-3 mt-6 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-5 py-2.5 text-white shadow-lg">
+            <div className="inline-flex items-center gap-3 mt-6 bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-5 py-2.5 text-white shadow-lg">
               <div className="flex items-center gap-1">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <Star
                     key={star}
                     className={`w-4 h-4 ${
                       star <= Math.round(averageRating)
-                        ? "fill-amber-400 text-amber-400"
-                        : "text-white/30"
+                        ? "fill-amber-300 text-amber-300"
+                        : "text-white/40"
                     }`}
                   />
                 ))}
               </div>
               <span className="font-extrabold text-base">{averageRating.toFixed(1)}</span>
-              <span className="text-slate-300 text-xs sm:text-sm">
+              <span className="text-white/80 text-xs sm:text-sm">
                 ({totalCount} {isTh ? "รีวิว" : totalCount === 1 ? "review" : "reviews"})
               </span>
             </div>
@@ -365,19 +366,19 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
         {(reviews.length > 0 || loadingReviews) && (
           <div className="relative w-full mb-14">
             {/* Edge gradient fade (desktop only) */}
-            <div className="hidden md:block pointer-events-none absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-[#091826] to-transparent z-10" />
-            <div className="hidden md:block pointer-events-none absolute inset-y-0 right-0 w-28 bg-gradient-to-l from-[#091826] to-transparent z-10" />
+            <div className="hidden md:block pointer-events-none absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-[#1DA58C] to-transparent z-10" />
+            <div className="hidden md:block pointer-events-none absolute inset-y-0 right-0 w-28 bg-gradient-to-l from-[#1DA58C] to-transparent z-10" />
 
             {loadingReviews ? (
               <div className="max-w-[1400px] mx-auto px-6 md:px-12 grid grid-cols-1 sm:grid-cols-3 gap-5">
                 {[1, 2, 3].map((n) => (
                   <div
                     key={n}
-                    className="bg-white/10 border border-white/15 rounded-2xl p-5 animate-pulse space-y-3"
+                    className="bg-white/15 border border-white/20 rounded-2xl p-5 animate-pulse space-y-3"
                   >
-                    <div className="h-4 w-24 bg-white/20 rounded" />
-                    <div className="h-14 w-full bg-white/15 rounded" />
-                    <div className="h-3 w-28 bg-white/15 rounded" />
+                    <div className="h-4 w-24 bg-white/25 rounded" />
+                    <div className="h-14 w-full bg-white/20 rounded" />
+                    <div className="h-3 w-28 bg-white/20 rounded" />
                   </div>
                 ))}
               </div>
@@ -422,9 +423,9 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                     setVisibleCount(10);
                     setShowAllModal(true);
                   }}
-                  className="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-all cursor-pointer shadow-lg hover:scale-[1.02] active:scale-[0.98]"
+                  className="inline-flex items-center gap-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-all cursor-pointer shadow-lg hover:scale-[1.02] active:scale-[0.98]"
                 >
-                  <MessageSquareQuote className="w-4 h-4 text-emerald-300" />
+                  <MessageSquareQuote className="w-4 h-4 text-white" />
                   <span>
                     {isTh
                       ? `ดูรีวิวทั้งหมด (${totalCount})`
