@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Star,
@@ -14,7 +14,6 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
-import ReviewStickers from "./ReviewStickers";
 
 interface ReviewItem {
   id: string;
@@ -72,7 +71,6 @@ function formatReviewDate(raw: string, isTh: boolean): string {
 export default function ReviewsSection({ formOnly = false }: { formOnly?: boolean }) {
   const { language } = useLanguage();
   const isTh = language === "th";
-  const formAreaRef = useRef<HTMLDivElement>(null);
 
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [averageRating, setAverageRating] = useState<number>(0);
@@ -439,17 +437,14 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
           </div>
         )}
 
-        {/* Row 2: Review Submission Form + Draggable Stickers */}
-        <div ref={formAreaRef} className="relative max-w-[1400px] mx-auto px-4 sm:px-6">
-          <ReviewStickers constraintsRef={formAreaRef} />
-
-          <div className="max-w-2xl mx-auto relative z-20">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-2xl border border-white/60"
-            >
+        {/* Row 2: Review Submission Form */}
+        <div className="max-w-2xl mx-auto px-4 sm:px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-2xl border border-white/60"
+          >
             <h3 className="text-lg sm:text-xl font-bold text-slate-900">
               {isTh ? "ให้คะแนนและเขียนรีวิว" : "Rate & Write a Review"}
             </h3>
@@ -660,8 +655,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                 </button>
               </form>
             )}
-            </motion.div>
-          </div>
+          </motion.div>
         </div>
       </div>
 
