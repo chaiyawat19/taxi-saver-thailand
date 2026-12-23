@@ -231,6 +231,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
     }
   }
   const marqueeDurationSec = Math.max(48, marqueeHalf.length * 9);
+  const marqueeDurationMobileSec = Math.max(18, Math.round(marqueeDurationSec * 0.42));
 
   const filteredReviews =
     starFilter === null ? reviews : reviews.filter((r) => r.rating === starFilter);
@@ -305,8 +306,13 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
         .reviews-marquee-track {
           display: flex;
           width: max-content;
-          animation: reviewsMarqueeLTR var(--marquee-duration, 30s) linear infinite;
+          animation: reviewsMarqueeLTR var(--marquee-duration-mobile, 22s) linear infinite;
           will-change: transform;
+        }
+        @media (min-width: 768px) {
+          .reviews-marquee-track {
+            animation-duration: var(--marquee-duration, 48s);
+          }
         }
         .reviews-marquee-wrapper:hover .reviews-marquee-track {
           animation-play-state: paused;
@@ -389,6 +395,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                   style={
                     {
                       "--marquee-duration": `${marqueeDurationSec}s`,
+                      "--marquee-duration-mobile": `${marqueeDurationMobileSec}s`,
                     } as React.CSSProperties
                   }
                 >
