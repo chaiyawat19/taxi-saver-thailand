@@ -6,17 +6,17 @@ export const metadata: Metadata = {
   description:
     "Thank you for riding with Taxi Saver Thailand! Tap here to rate your trip (1–5 stars) and share your feedback.",
   alternates: {
-    canonical: "/review",
+    canonical: "https://www.taxisaverthailand.com/review",
   },
   openGraph: {
     title: "Rate Your Ride ⭐ | Taxi Saver Thailand",
     description:
       "Thank you for riding with Taxi Saver Thailand! Tap here to rate your trip (1–5 stars) and share your feedback.",
-    url: "https://taxisaverthailand.com/review",
+    url: "https://www.taxisaverthailand.com/review",
     siteName: "Taxi Saver Thailand",
     images: [
       {
-        url: "/images/og-share.jpg",
+        url: "https://www.taxisaverthailand.com/images/og-share.jpg",
         width: 1200,
         height: 675,
         alt: "Rate Your Ride with Taxi Saver Thailand",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     title: "Rate Your Ride ⭐ | Taxi Saver Thailand",
     description:
       "Thank you for riding with Taxi Saver Thailand! Tap here to rate your trip (1–5 stars) and share your feedback.",
-    images: ["/images/og-share.jpg"],
+    images: ["https://www.taxisaverthailand.com/images/og-share.jpg"],
   },
 };
 
