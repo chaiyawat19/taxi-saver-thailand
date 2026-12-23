@@ -10,7 +10,7 @@ const Footer = dynamic(() => import("../../../public/components/Footer"), {
 
 export default function ReviewPageClient() {
   return (
-    <main className="relative min-h-screen overflow-x-hidden bg-[#1DA58C]">
+    <main className="relative min-h-screen overflow-x-hidden bg-[#07131E]">
       {/* ── LAYER 50: Navbar ── */}
       <div className="w-full relative z-50">
         <Navbar />

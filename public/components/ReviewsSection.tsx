@@ -2,7 +2,15 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Star, Send, CheckCircle2, MessageSquareQuote, AlertCircle } from "lucide-react";
+import {
+  Star,
+  Send,
+  CheckCircle2,
+  MessageSquareQuote,
+  AlertCircle,
+  Quote,
+  ShieldCheck,
+} from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 
 interface ReviewItem {
@@ -23,6 +31,27 @@ const REVIEW_HELPER_CHIPS = [
   { th: "ช่วยยกกระเป๋าดีมาก", en: "Helpful with luggage" },
   { th: "บริการดี ประทับใจ", en: "Great service" },
 ];
+
+const AVATAR_GRADIENTS = [
+  "from-emerald-400 to-teal-600",
+  "from-blue-400 to-indigo-600",
+  "from-amber-400 to-orange-500",
+  "from-rose-400 to-pink-600",
+  "from-violet-400 to-purple-600",
+];
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+function getAvatarGradient(name: string): string {
+  let sum = 0;
+  for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
+  return AVATAR_GRADIENTS[sum % AVATAR_GRADIENTS.length];
+}
 
 function formatReviewDate(raw: string, isTh: boolean): string {
   if (!raw) return "";
@@ -63,33 +92,43 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
     }
 
     let cancelled = false;
-    fetch(REVIEWS_API_URL)
-      .then((res) => res.json())
-      .then((data) => {
-        if (cancelled) return;
-        if (data?.ok && Array.isArray(data.reviews)) {
-          setReviews(data.reviews);
-          setAverageRating(Number(data.averageRating) || 0);
-          setTotalCount(Number(data.totalCount) || data.reviews.length);
-        }
-      })
-      .catch(() => {
-        // Keep silent fallback if sheet endpoint is unreachable
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingReviews(false);
-      });
+    const fetchReviews = () => {
+      fetch(REVIEWS_API_URL)
+        .then((res) => res.json())
+        .then((data) => {
+          if (cancelled) return;
+          if (data?.ok && Array.isArray(data.reviews)) {
+            setReviews(data.reviews);
+            setAverageRating(Number(data.averageRating) || 0);
+            setTotalCount(Number(data.totalCount) || data.reviews.length);
+          }
+        })
+        .catch(() => {
+          // Keep silent fallback if sheet endpoint is unreachable
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingReviews(false);
+        });
+    };
+
+    fetchReviews();
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") fetchReviews();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       cancelled = true;
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, []);
+  }, [formOnly]);
 
   const ratingLabel = (val: number) => {
     if (isTh) {
-      return ["", "ควรปรับปรุง", "พอใช้", "ปานกลาง", "ดีมาก", "ยอดเยี่ยม"][val] || "";
+      return ["", "😕 ควรปรับปรุง", "🙂 พอใช้", "😌 ปานกลาง", "😊 ดีมาก", "🤩 ยอดเยี่ยม"][val] || "";
     }
-    return ["", "Poor", "Fair", "Good", "Very Good", "Excellent"][val] || "";
+    return ["", "😕 Poor", "🙂 Fair", "😌 Good", "😊 Very Good", "🤩 Excellent"][val] || "";
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -159,116 +198,191 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
 
   const activeRating = hoverRating || rating;
 
-  return (
-    <section id="reviews" className="relative w-full bg-[#1DA58C] overflow-hidden scroll-mt-20">
-      <div
-        className="absolute inset-0 opacity-[0.04] pointer-events-none"
-        style={{
-          backgroundImage: "radial-gradient(circle, #ffffff 1px, transparent 1px)",
-          backgroundSize: "30px 30px",
-        }}
-      />
+  // Build enough cards per track half so infinite loop never leaves an empty gap
+  const marqueeHalf: ReviewItem[] = [];
+  if (reviews.length > 0) {
+    const minCardsPerHalf = 6;
+    while (marqueeHalf.length < minCardsPerHalf) {
+      marqueeHalf.push(...reviews);
+    }
+  }
+  const marqueeDurationSec = Math.max(24, marqueeHalf.length * 5);
 
-      <div className="relative max-w-[1400px] mx-auto px-6 md:px-12 xl:px-16 py-20 md:py-24">
+  const renderReviewCard = (rev: ReviewItem, keyPrefix: string, idx: number) => (
+    <div
+      key={`${keyPrefix}-${rev.id}-${idx}`}
+      className="w-[300px] sm:w-[340px] flex-shrink-0 bg-white/[0.97] rounded-2xl p-5 shadow-[0_12px_30px_rgba(0,0,0,0.28)] border border-white/60 flex flex-col justify-between gap-4 transition-transform duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_36px_rgba(29,165,140,0.25)]"
+    >
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-0.5">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <Star
+                key={star}
+                className={`w-4 h-4 ${
+                  star <= rev.rating
+                    ? "fill-amber-400 text-amber-400"
+                    : "text-slate-200"
+                }`}
+              />
+            ))}
+          </div>
+          <Quote className="w-5 h-5 text-[#1DA58C]/25" />
+        </div>
+
+        <p className="text-slate-700 text-sm leading-relaxed line-clamp-4">
+          &ldquo;{rev.comment}&rdquo;
+        </p>
+      </div>
+
+      <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div
+            className={`w-8 h-8 rounded-full bg-gradient-to-br ${getAvatarGradient(rev.name)} flex items-center justify-center text-white text-xs font-extrabold flex-shrink-0 shadow-sm`}
+          >
+            {getInitials(rev.name)}
+          </div>
+          <div className="min-w-0">
+            <p className="font-bold text-slate-800 text-xs sm:text-sm truncate">
+              {rev.name}
+            </p>
+            <p className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600">
+              <ShieldCheck className="w-3 h-3" />
+              {isTh ? "ผู้เดินทางจริง" : "Verified Rider"}
+            </p>
+          </div>
+        </div>
+        {rev.createdAt && (
+          <span className="text-[11px] text-slate-400 flex-shrink-0">
+            {formatReviewDate(rev.createdAt, isTh)}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <section
+      id="reviews"
+      className="relative w-full bg-gradient-to-b from-[#07131E] via-[#0D2133] to-[#07131E] overflow-hidden scroll-mt-20"
+    >
+      <style>{`
+        @keyframes reviewsMarqueeLTR {
+          0% {
+            transform: translate3d(-50%, 0, 0);
+          }
+          100% {
+            transform: translate3d(0%, 0, 0);
+          }
+        }
+        .reviews-marquee-track {
+          display: flex;
+          width: max-content;
+          animation: reviewsMarqueeLTR var(--marquee-duration, 30s) linear infinite;
+          will-change: transform;
+        }
+        .reviews-marquee-wrapper:hover .reviews-marquee-track {
+          animation-play-state: paused;
+        }
+      `}</style>
+
+      {/* Subtle glowing background accents */}
+      <div className="absolute -top-24 left-1/4 w-96 h-96 bg-[#1DA58C]/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-24 right-1/4 w-96 h-96 bg-[#3668FF]/15 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="relative py-20 md:py-24">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center max-w-2xl mx-auto mb-12"
+          className="max-w-[1400px] mx-auto px-6 md:px-12 xl:px-16 text-center mb-12"
         >
-          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white/80 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 mb-4">
+          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-300 bg-emerald-500/10 border border-emerald-400/25 rounded-full px-4 py-1.5 mb-4">
             <MessageSquareQuote className="w-3.5 h-3.5" />
             {isTh ? "รีวิวจากลูกค้า" : "Customer Reviews"}
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white leading-tight">
             {isTh ? "ความประทับใจจากผู้เดินทาง" : "Trusted by Travellers"}
           </h2>
-          <p className="text-white/80 text-sm sm:text-base mt-3">
+          <p className="text-slate-300 text-sm sm:text-base mt-3 max-w-2xl mx-auto">
             {isTh
               ? "แบ่งปันประสบการณ์การเดินทางกับ Taxi Saver Thailand เพื่อช่วยให้ผู้เดินทางท่านอื่นมั่นใจยิ่งขึ้น"
               : "Share your ride experience with Taxi Saver Thailand to help fellow travellers book with confidence."}
           </p>
 
           {totalCount > 0 && (
-            <div className="inline-flex items-center gap-3 mt-6 bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl px-5 py-2.5 text-white">
+            <div className="inline-flex items-center gap-3 mt-6 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-5 py-2.5 text-white shadow-lg">
               <div className="flex items-center gap-1">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <Star
                     key={star}
                     className={`w-4 h-4 ${
                       star <= Math.round(averageRating)
-                        ? "fill-amber-300 text-amber-300"
-                        : "text-white/40"
+                        ? "fill-amber-400 text-amber-400"
+                        : "text-white/30"
                     }`}
                   />
                 ))}
               </div>
               <span className="font-extrabold text-base">{averageRating.toFixed(1)}</span>
-              <span className="text-white/75 text-xs sm:text-sm">
+              <span className="text-slate-300 text-xs sm:text-sm">
                 ({totalCount} {isTh ? "รีวิว" : totalCount === 1 ? "review" : "reviews"})
               </span>
             </div>
           )}
         </motion.div>
 
-        <div className={`grid grid-cols-1 ${reviews.length > 0 || loadingReviews ? "lg:grid-cols-12" : "max-w-2xl mx-auto"} gap-8 items-start`}>
-          {/* Approved Reviews Grid */}
-          {(reviews.length > 0 || loadingReviews) && (
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {loadingReviews
-                ? [1, 2, 3, 4].map((n) => (
-                    <div
-                      key={n}
-                      className="bg-white/15 border border-white/20 rounded-2xl p-5 animate-pulse space-y-3"
-                    >
-                      <div className="h-4 w-24 bg-white/25 rounded" />
-                      <div className="h-14 w-full bg-white/20 rounded" />
-                      <div className="h-3 w-28 bg-white/20 rounded" />
-                    </div>
-                  ))
-                : reviews.slice(0, 6).map((rev) => (
-                    <motion.div
-                      key={rev.id}
-                      initial={{ opacity: 0, y: 16 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      className="bg-white rounded-2xl p-5 shadow-lg border border-white/40 flex flex-col justify-between gap-4"
-                    >
-                      <div className="space-y-3">
-                        <div className="flex items-center gap-0.5">
-                          {[1, 2, 3, 4, 5].map((star) => (
-                            <Star
-                              key={star}
-                              className={`w-4 h-4 ${
-                                star <= rev.rating
-                                  ? "fill-amber-400 text-amber-400"
-                                  : "text-slate-200"
-                              }`}
-                            />
-                          ))}
-                        </div>
-                        <p className="text-slate-700 text-sm leading-relaxed">
-                          &ldquo;{rev.comment}&rdquo;
-                        </p>
-                      </div>
+        {/* Row 1: Full-width Infinite Left-to-Right Marquee Row */}
+        {(reviews.length > 0 || loadingReviews) && (
+          <div className="relative w-full mb-14">
+            {/* Edge gradient fade */}
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-28 bg-gradient-to-r from-[#091826] to-transparent z-10" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-28 bg-gradient-to-l from-[#091826] to-transparent z-10" />
 
-                      <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-400">
-                        <span className="font-bold text-slate-800">{rev.name}</span>
-                        {rev.createdAt && <span>{formatReviewDate(rev.createdAt, isTh)}</span>}
-                      </div>
-                    </motion.div>
-                  ))}
-            </div>
-          )}
+            {loadingReviews ? (
+              <div className="max-w-[1400px] mx-auto px-6 md:px-12 grid grid-cols-1 sm:grid-cols-3 gap-5">
+                {[1, 2, 3].map((n) => (
+                  <div
+                    key={n}
+                    className="bg-white/10 border border-white/15 rounded-2xl p-5 animate-pulse space-y-3"
+                  >
+                    <div className="h-4 w-24 bg-white/20 rounded" />
+                    <div className="h-14 w-full bg-white/15 rounded" />
+                    <div className="h-3 w-28 bg-white/15 rounded" />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="reviews-marquee-wrapper overflow-hidden py-3">
+                <div
+                  className="reviews-marquee-track"
+                  style={
+                    {
+                      "--marquee-duration": `${marqueeDurationSec}s`,
+                    } as React.CSSProperties
+                  }
+                >
+                  <div className="flex gap-5 pr-5">
+                    {marqueeHalf.map((rev, idx) => renderReviewCard(rev, "a", idx))}
+                  </div>
+                  <div className="flex gap-5 pr-5" aria-hidden="true">
+                    {marqueeHalf.map((rev, idx) => renderReviewCard(rev, "b", idx))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
-          {/* Review Submission Form */}
+        {/* Row 2: Review Submission Form */}
+        <div className="max-w-2xl mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className={`${reviews.length > 0 || loadingReviews ? "lg:col-span-5" : "w-full"} bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/60`}
+            className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/60"
           >
             <h3 className="text-xl font-bold text-slate-900">
               {isTh ? "ให้คะแนนและเขียนรีวิว" : "Rate & Write a Review"}
