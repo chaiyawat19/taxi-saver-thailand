@@ -491,7 +491,20 @@ export default function BookingForm() {
     const errs: Record<string, string> = {};
     if (s === 0) {
       if (!form.customerName.trim()) errs.customerName = isTh ? "กรุณากรอกชื่อ-นามสกุล" : "Name is required.";
-      if (!form.phone.trim()) errs.phone = isTh ? "กรุณากรอกเบอร์โทรศัพท์" : "Phone number is required.";
+      const ccDigits = form.phoneCountryCode.replace(/\D/g, "");
+      if (!ccDigits) {
+        errs.phoneCountryCode = isTh
+          ? "กรุณากรอกรหัสประเทศ (เช่น +44, +1)"
+          : "Please enter a country code (e.g., +44, +1).";
+      }
+      const phoneDigits = form.phone.replace(/\D/g, "");
+      if (!phoneDigits) {
+        errs.phone = isTh ? "กรุณากรอกเบอร์โทรศัพท์" : "Phone number is required.";
+      } else if (form.phoneCountryCode === "+66" && (phoneDigits.length < 9 || phoneDigits.length > 10)) {
+        errs.phone = isTh ? "เบอร์โทรศัพท์ไทยต้องมี 9–10 หลัก" : "Thai phone number must be 9–10 digits.";
+      } else if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+        errs.phone = isTh ? "เบอร์โทรศัพท์ต้องมี 7–15 หลัก" : "Phone number must be 7–15 digits.";
+      }
       if (!form.travelDate) {
         errs.travelDate = isTh ? "กรุณาเลือกวันที่เดินทาง" : "Travel date is required.";
       } else if (todayStr && form.travelDate < todayStr) {
@@ -623,16 +636,18 @@ export default function BookingForm() {
           <label className="block text-base font-semibold text-slate-700 mb-2">
             {language === "th" ? "เบอร์โทรศัพท์" : "Phone Number"} <span className="text-red-500">*</span>
           </label>
-          <div className={`flex items-center bg-slate-50 border ${errors.phone ? "border-red-500" : "border-slate-200"} rounded-xl focus-within:border-[#3668FF] focus-within:ring-2 focus-within:ring-[#3668FF]/15 transition-all overflow-hidden`}>
+          <div className={`flex items-center bg-slate-50 border ${errors.phone || errors.phoneCountryCode ? "border-red-500" : "border-slate-200"} rounded-xl focus-within:border-[#3668FF] focus-within:ring-2 focus-within:ring-[#3668FF]/15 transition-all overflow-hidden`}>
             {isCustomCc ? (
-              <div className="flex items-center border-r border-slate-200 bg-slate-100/30">
+              <div className={`flex items-center border-r ${errors.phoneCountryCode ? "border-red-400 bg-red-50/40" : "border-slate-200 bg-slate-100/30"}`}>
                 <input suppressHydrationWarning
                   type="text"
+                  inputMode="numeric"
+                  maxLength={5}
                   value={form.phoneCountryCode === "custom" ? "+" : form.phoneCountryCode}
                   onChange={e => {
                     let val = e.target.value;
                     if (!val.startsWith("+")) val = "+" + val.replace(/\+/g, "");
-                    set("phoneCountryCode", "+" + val.slice(1).replace(/[^0-9]/g, ""));
+                    set("phoneCountryCode", "+" + val.slice(1).replace(/[^0-9]/g, "").slice(0, 4));
                   }}
                   placeholder="+XX"
                   className="w-16 bg-transparent text-slate-800 text-sm font-semibold pl-3 pr-1 py-3 focus:outline-none text-center"
@@ -661,9 +676,30 @@ export default function BookingForm() {
                 </div>
               </div>
             )}
-            <input suppressHydrationWarning type="tel" value={form.phone} onChange={e => set("phone", e.target.value)}
-              placeholder="081 234 5678" className="w-full bg-transparent px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:outline-none text-sm" />
+            <input
+              suppressHydrationWarning
+              type="tel"
+              maxLength={18}
+              value={form.phone}
+              onChange={e => {
+                const maxDigits = form.phoneCountryCode === "+66" ? 10 : 15;
+                const cleaned = e.target.value.replace(/[^0-9\s-]/g, "");
+                let digitCount = 0;
+                let limited = "";
+                for (const ch of cleaned) {
+                  if (/[0-9]/.test(ch)) {
+                    if (digitCount >= maxDigits) continue;
+                    digitCount++;
+                  }
+                  limited += ch;
+                }
+                set("phone", limited);
+              }}
+              placeholder={form.phoneCountryCode === "+66" ? "081 234 5678" : "Phone number"}
+              className="w-full bg-transparent px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:outline-none text-sm"
+            />
           </div>
+          {errors.phoneCountryCode && <p className="mt-1 text-sm text-red-500">{errors.phoneCountryCode}</p>}
           {errors.phone && <p className="mt-1 text-sm text-red-500">{errors.phone}</p>}
         </div>
       </div>
