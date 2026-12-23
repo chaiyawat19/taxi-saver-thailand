@@ -15,6 +15,15 @@ interface ReviewItem {
 
 const REVIEWS_API_URL = process.env.NEXT_PUBLIC_REVIEWS_SHEET_URL || "";
 
+const REVIEW_HELPER_CHIPS = [
+  { th: "คนขับตรงเวลา", en: "Driver was on time" },
+  { th: "รถสะอาด แอร์เย็น", en: "Clean & comfortable car" },
+  { th: "คนขับสุภาพ ขับปลอดภัย", en: "Polite & safe driver" },
+  { th: "ราคาตรงตามที่จอง", en: "Fair & fixed price" },
+  { th: "ช่วยยกกระเป๋าดีมาก", en: "Helpful with luggage" },
+  { th: "บริการดี ประทับใจ", en: "Great service" },
+];
+
 function formatReviewDate(raw: string, isTh: boolean): string {
   if (!raw) return "";
   const parsed = new Date(raw);
@@ -382,9 +391,57 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
 
                 {/* Comment */}
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                    {isTh ? "ความคิดเห็น" : "Your Review"} <span className="text-red-500">*</span>
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-sm font-semibold text-slate-700">
+                      {isTh ? "ความคิดเห็น" : "Your Review"} <span className="text-red-500">*</span>
+                    </label>
+                    <span className="text-[11px] font-medium text-slate-400">
+                      {comment.length}/1000
+                    </span>
+                  </div>
+
+                  {/* Shopee-style Quick Helper Chips */}
+                  <div className="mb-2.5">
+                    <p className="text-xs text-slate-500 mb-1.5">
+                      {isTh ? "แตะเพื่อเพิ่มข้อความแนะนำ:" : "Tap to add quick feedback:"}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {REVIEW_HELPER_CHIPS.map((chip) => {
+                        const text = isTh ? chip.th : chip.en;
+                        const isAdded = comment.includes(text);
+                        return (
+                          <button
+                            key={chip.en}
+                            type="button"
+                            onClick={() => {
+                              if (isAdded) {
+                                const cleaned = comment
+                                  .split(", ")
+                                  .filter((part) => part.trim() !== text)
+                                  .join(", ")
+                                  .replace(text, "")
+                                  .replace(/^,\s*|,\s*$/g, "")
+                                  .trim();
+                                setComment(cleaned);
+                              } else {
+                                const next = comment.trim() ? `${comment.trim()}, ${text}` : text;
+                                setComment(next.slice(0, 1000));
+                              }
+                            }}
+                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium border transition-all cursor-pointer select-none ${
+                              isAdded
+                                ? "bg-emerald-50 border-[#1DA58C] text-[#178a74]"
+                                : "bg-slate-50 border-slate-200 text-slate-600 hover:border-[#1DA58C]/60 hover:bg-emerald-50/40"
+                            }`}
+                          >
+                            <span>{isAdded ? "✓" : "+"}</span>
+                            <span>{text}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
                   <textarea
                     suppressHydrationWarning
                     rows={3}
