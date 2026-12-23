@@ -308,13 +308,28 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                 />
 
                 {/* 1-5 Star Rating */}
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-2">
-                    {isTh ? "คะแนนความพึงพอใจ" : "Your Rating"} <span className="text-red-500">*</span>
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-1">
-                      {[1, 2, 3, 4, 5].map((star) => (
+                <div className="rounded-2xl border-2 border-amber-200/80 bg-gradient-to-br from-amber-50/90 via-white to-amber-50/50 p-4 sm:p-5 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                      <label className="block text-sm font-bold text-slate-900">
+                        {isTh ? "คะแนนความพึงพอใจ" : "Your Rating"} <span className="text-red-500">*</span>
+                      </label>
+                      <span className="text-xs text-slate-500">
+                        {isTh ? "แตะเลือกจำนวนดาวที่ต้องการให้คะแนน" : "Tap a star to rate your experience"}
+                      </span>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 border border-amber-300 px-3 py-1 text-xs font-extrabold text-amber-800 shadow-xs">
+                      <span>{activeRating}/5</span>
+                      <span>·</span>
+                      <span>{ratingLabel(activeRating)}</span>
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-5 gap-2">
+                    {[1, 2, 3, 4, 5].map((star) => {
+                      const isActive = star <= activeRating;
+                      const isSelected = star === rating;
+                      return (
                         <button
                           key={star}
                           type="button"
@@ -322,21 +337,30 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                           onMouseEnter={() => setHoverRating(star)}
                           onMouseLeave={() => setHoverRating(0)}
                           aria-label={`${star} stars`}
-                          className="p-1 transition-transform hover:scale-110 cursor-pointer"
+                          aria-pressed={isSelected}
+                          className={`group flex flex-col items-center justify-center gap-1 py-2.5 sm:py-3 rounded-xl border-2 transition-all duration-150 cursor-pointer select-none ${
+                            isActive
+                              ? "bg-amber-50 border-amber-400 shadow-sm hover:scale-[1.03] active:scale-95"
+                              : "bg-white border-slate-200 hover:border-amber-300 hover:bg-amber-50/40 active:scale-95"
+                          }`}
                         >
                           <Star
-                            className={`w-7 h-7 transition-colors ${
-                              star <= activeRating
-                                ? "fill-amber-400 text-amber-400"
-                                : "text-slate-300"
+                            className={`w-7 h-7 sm:w-8 sm:h-8 transition-all duration-150 ${
+                              isActive
+                                ? "fill-amber-400 text-amber-400 drop-shadow-[0_2px_6px_rgba(251,191,36,0.45)] scale-105"
+                                : "text-slate-300 group-hover:text-amber-300"
                             }`}
                           />
+                          <span
+                            className={`text-[11px] font-bold ${
+                              isActive ? "text-amber-800" : "text-slate-400"
+                            }`}
+                          >
+                            {star}
+                          </span>
                         </button>
-                      ))}
-                    </div>
-                    <span className="text-sm font-semibold text-amber-600 ml-1">
-                      {ratingLabel(activeRating)}
-                    </span>
+                      );
+                    })}
                   </div>
                 </div>
 
