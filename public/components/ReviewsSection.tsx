@@ -383,68 +383,51 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
         </motion.div>
 
         {/* Row 1: Full-width Infinite Left-to-Right Marquee Row */}
-        {(reviews.length > 0 || loadingReviews) && (
+        {reviews.length > 0 && (
           <div className="relative w-full mb-14">
             {/* Edge gradient fade */}
             <div className="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-28 bg-gradient-to-r from-[#1DA58C] to-transparent z-10" />
             <div className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-28 bg-gradient-to-l from-[#1DA58C] to-transparent z-10" />
 
-            {loadingReviews ? (
-              <div className="max-w-[1400px] mx-auto px-6 md:px-12 grid grid-cols-1 sm:grid-cols-3 gap-5">
-                {[1, 2, 3].map((n) => (
-                  <div
-                    key={n}
-                    className="bg-white/15 border border-white/20 rounded-2xl p-5 animate-pulse space-y-3"
-                  >
-                    <div className="h-4 w-24 bg-white/25 rounded" />
-                    <div className="h-14 w-full bg-white/20 rounded" />
-                    <div className="h-3 w-28 bg-white/20 rounded" />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="reviews-marquee-wrapper overflow-hidden pt-5 pb-10 -mb-7">
-                <div
-                  className="reviews-marquee-track"
-                  style={
-                    {
-                      "--marquee-duration": `${marqueeDurationSec}s`,
-                      "--marquee-duration-mobile": `${marqueeDurationMobileSec}s`,
-                    } as React.CSSProperties
-                  }
-                >
-                  <div className="flex gap-4 sm:gap-5 pr-4 sm:pr-5">
-                    {marqueeHalf.map((rev, idx) => renderReviewCard(rev, "a", idx))}
-                  </div>
-                  <div className="flex gap-4 sm:gap-5 pr-4 sm:pr-5" aria-hidden="true">
-                    {marqueeHalf.map((rev, idx) => renderReviewCard(rev, "b", idx))}
-                  </div>
+            <div className="reviews-marquee-wrapper overflow-hidden pt-5 pb-10 -mb-7">
+              <div
+                className="reviews-marquee-track"
+                style={
+                  {
+                    "--marquee-duration": `${marqueeDurationSec}s`,
+                    "--marquee-duration-mobile": `${marqueeDurationMobileSec}s`,
+                  } as React.CSSProperties
+                }
+              >
+                <div className="flex gap-4 sm:gap-5 pr-4 sm:pr-5">
+                  {marqueeHalf.map((rev, idx) => renderReviewCard(rev, "a", idx))}
+                </div>
+                <div className="flex gap-4 sm:gap-5 pr-4 sm:pr-5" aria-hidden="true">
+                  {marqueeHalf.map((rev, idx) => renderReviewCard(rev, "b", idx))}
                 </div>
               </div>
-            )}
+            </div>
 
-            {!loadingReviews && reviews.length > 0 && (
-              <div className="mt-6 flex justify-center px-6">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStarFilter(null);
-                    setDateRange("all");
-                    setDateSort("newest");
-                    setVisibleCount(10);
-                    setShowAllModal(true);
-                  }}
-                  className="inline-flex items-center gap-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-all cursor-pointer shadow-lg hover:scale-[1.02] active:scale-[0.98]"
-                >
-                  <MessageSquareQuote className="w-4 h-4 text-white" />
-                  <span>
-                    {isTh
-                      ? `ดูรีวิวทั้งหมด (${totalCount})`
-                      : `View All Reviews (${totalCount})`}
-                  </span>
-                </button>
-              </div>
-            )}
+            <div className="mt-6 flex justify-center px-6">
+              <button
+                type="button"
+                onClick={() => {
+                  setStarFilter(null);
+                  setDateRange("all");
+                  setDateSort("newest");
+                  setVisibleCount(10);
+                  setShowAllModal(true);
+                }}
+                className="inline-flex items-center gap-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-all cursor-pointer shadow-lg hover:scale-[1.02] active:scale-[0.98]"
+              >
+                <MessageSquareQuote className="w-4 h-4 text-white" />
+                <span>
+                  {isTh
+                    ? `ดูรีวิวทั้งหมด (${totalCount})`
+                    : `View All Reviews (${totalCount})`}
+                </span>
+              </button>
+            </div>
           </div>
         )}
 
