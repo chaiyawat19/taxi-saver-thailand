@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
-import { Home, Car, Tag, MessageCircle, ChevronRight } from "lucide-react";
+import { Home, Car, Tag, Star, MessageCircle, ChevronRight } from "lucide-react";
 import { useLanguage } from "../../public/context/LanguageContext";
 
 export default function Navbar() {
@@ -32,6 +32,7 @@ export default function Navbar() {
     { label: t.navHome, href: "/#homepage", icon: Home },
     { label: t.navFleet, href: "/#fleet", icon: Car },
     { label: t.navPricing, href: "/#pricing", icon: Tag },
+    { label: isTh ? "รีวิว" : "Reviews", href: "/#reviews", icon: Star },
     { label: t.navContact, href: "/#contact", icon: MessageCircle },
   ];
 
