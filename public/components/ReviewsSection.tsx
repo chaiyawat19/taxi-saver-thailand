@@ -223,7 +223,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
       marqueeHalf.push(...marqueeSource);
     }
   }
-  const marqueeDurationSec = Math.max(24, marqueeHalf.length * 5);
+  const marqueeDurationSec = Math.max(48, marqueeHalf.length * 9);
 
   const filteredReviews =
     starFilter === null ? reviews : reviews.filter((r) => r.rating === starFilter);
@@ -357,9 +357,9 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
         {/* Row 1: Full-width Infinite Left-to-Right Marquee Row */}
         {(reviews.length > 0 || loadingReviews) && (
           <div className="relative w-full mb-14">
-            {/* Edge gradient fade */}
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-28 bg-gradient-to-r from-[#091826] to-transparent z-10" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-28 bg-gradient-to-l from-[#091826] to-transparent z-10" />
+            {/* Edge gradient fade (desktop only) */}
+            <div className="hidden md:block pointer-events-none absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-[#091826] to-transparent z-10" />
+            <div className="hidden md:block pointer-events-none absolute inset-y-0 right-0 w-28 bg-gradient-to-l from-[#091826] to-transparent z-10" />
 
             {loadingReviews ? (
               <div className="max-w-[1400px] mx-auto px-6 md:px-12 grid grid-cols-1 sm:grid-cols-3 gap-5">
@@ -375,23 +375,35 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                 ))}
               </div>
             ) : (
-              <div className="reviews-marquee-wrapper overflow-hidden py-3">
-                <div
-                  className="reviews-marquee-track"
-                  style={
-                    {
-                      "--marquee-duration": `${marqueeDurationSec}s`,
-                    } as React.CSSProperties
-                  }
-                >
-                  <div className="flex gap-5 pr-5">
-                    {marqueeHalf.map((rev, idx) => renderReviewCard(rev, "a", idx))}
-                  </div>
-                  <div className="flex gap-5 pr-5" aria-hidden="true">
-                    {marqueeHalf.map((rev, idx) => renderReviewCard(rev, "b", idx))}
+              <>
+                {/* Mobile: manual horizontal swipe */}
+                <div className="md:hidden flex gap-4 overflow-x-auto snap-x snap-mandatory px-6 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {marqueeSource.map((rev, idx) => (
+                    <div key={`mobile-${rev.id}-${idx}`} className="snap-center flex-shrink-0">
+                      {renderReviewCard(rev, "m", idx)}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop: infinite left-to-right marquee (pauses on hover) */}
+                <div className="hidden md:block reviews-marquee-wrapper overflow-hidden py-3">
+                  <div
+                    className="reviews-marquee-track"
+                    style={
+                      {
+                        "--marquee-duration": `${marqueeDurationSec}s`,
+                      } as React.CSSProperties
+                    }
+                  >
+                    <div className="flex gap-5 pr-5">
+                      {marqueeHalf.map((rev, idx) => renderReviewCard(rev, "a", idx))}
+                    </div>
+                    <div className="flex gap-5 pr-5" aria-hidden="true">
+                      {marqueeHalf.map((rev, idx) => renderReviewCard(rev, "b", idx))}
+                    </div>
                   </div>
                 </div>
-              </div>
+              </>
             )}
 
             {!loadingReviews && reviews.length > 0 && (
