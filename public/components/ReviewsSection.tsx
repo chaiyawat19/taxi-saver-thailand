@@ -440,7 +440,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
         )}
 
         {/* Row 2: Review Submission Form + Draggable Stickers */}
-        <div ref={formAreaRef} className="relative max-w-[1400px] mx-auto px-6">
+        <div ref={formAreaRef} className="relative max-w-[1400px] mx-auto px-4 sm:px-6">
           <ReviewStickers constraintsRef={formAreaRef} />
 
           <div className="max-w-2xl mx-auto relative z-20">
@@ -448,12 +448,12 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/60"
+              className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-2xl border border-white/60"
             >
-            <h3 className="text-xl font-bold text-slate-900">
+            <h3 className="text-lg sm:text-xl font-bold text-slate-900">
               {isTh ? "ให้คะแนนและเขียนรีวิว" : "Rate & Write a Review"}
             </h3>
-            <p className="text-slate-500 text-sm mt-1 mb-6">
+            <p className="text-slate-500 text-xs sm:text-sm mt-1 mb-5 sm:mb-6">
               {isTh
                 ? "ใช้บริการกับเราแล้วเป็นอย่างไรบ้าง? บอกเล่าให้เราฟังได้เลย"
                 : "How was your trip with us? We'd love to hear your feedback."}
@@ -497,24 +497,24 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                 />
 
                 {/* 1-5 Star Rating */}
-                <div className="rounded-2xl border-2 border-amber-200/80 bg-gradient-to-br from-amber-50/90 via-white to-amber-50/50 p-4 sm:p-5 shadow-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <div>
+                <div className="rounded-2xl border-2 border-amber-200/80 bg-gradient-to-br from-amber-50/90 via-white to-amber-50/50 p-3.5 sm:p-5 shadow-sm">
+                  <div className="flex items-start justify-between gap-2 mb-3">
+                    <div className="min-w-0">
                       <label className="block text-sm font-bold text-slate-900">
                         {isTh ? "คะแนนความพึงพอใจ" : "Your Rating"} <span className="text-red-500">*</span>
                       </label>
-                      <span className="text-xs text-slate-500">
+                      <span className="text-[11px] sm:text-xs text-slate-500 block">
                         {isTh ? "แตะเลือกจำนวนดาวที่ต้องการให้คะแนน" : "Tap a star to rate your experience"}
                       </span>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 border border-amber-300 px-3 py-1 text-xs font-extrabold text-amber-800 shadow-xs">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 border border-amber-300 px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-extrabold text-amber-800 shadow-xs whitespace-nowrap flex-shrink-0">
                       <span>{activeRating}/5</span>
                       <span>·</span>
                       <span>{ratingLabel(activeRating)}</span>
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-5 gap-2">
+                  <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
                     {[1, 2, 3, 4, 5].map((star) => {
                       const isActive = star <= activeRating;
                       const isSelected = star === rating;
@@ -527,21 +527,21 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                           onMouseLeave={() => setHoverRating(0)}
                           aria-label={`${star} stars`}
                           aria-pressed={isSelected}
-                          className={`group flex flex-col items-center justify-center gap-1 py-2.5 sm:py-3 rounded-xl border-2 transition-all duration-150 cursor-pointer select-none ${
+                          className={`group flex flex-col items-center justify-center gap-0.5 sm:gap-1 py-2 sm:py-3 rounded-lg sm:rounded-xl border-2 transition-all duration-150 cursor-pointer select-none ${
                             isActive
                               ? "bg-amber-50 border-amber-400 shadow-sm hover:scale-[1.03] active:scale-95"
                               : "bg-white border-slate-200 hover:border-amber-300 hover:bg-amber-50/40 active:scale-95"
                           }`}
                         >
                           <Star
-                            className={`w-7 h-7 sm:w-8 sm:h-8 transition-all duration-150 ${
+                            className={`w-6 h-6 sm:w-8 sm:h-8 transition-all duration-150 ${
                               isActive
                                 ? "fill-amber-400 text-amber-400 drop-shadow-[0_2px_6px_rgba(251,191,36,0.45)] scale-105"
                                 : "text-slate-300 group-hover:text-amber-300"
                             }`}
                           />
                           <span
-                            className={`text-[11px] font-bold ${
+                            className={`text-[10px] sm:text-[11px] font-bold ${
                               isActive ? "text-amber-800" : "text-slate-400"
                             }`}
                           >
@@ -565,7 +565,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                     onChange={(e) => setName(e.target.value)}
                     maxLength={80}
                     placeholder={isTh ? "เช่น คุณธนพล / Sarah K." : "e.g. Sarah K. / Thanapol"}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#1DA58C] focus:ring-2 focus:ring-[#1DA58C]/15"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 sm:px-4 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#1DA58C] focus:ring-2 focus:ring-[#1DA58C]/15"
                   />
                 </div>
 
@@ -585,7 +585,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                     <p className="text-xs text-slate-500 mb-1.5">
                       {isTh ? "แตะเพื่อเพิ่มข้อความแนะนำ:" : "Tap to add quick feedback:"}
                     </p>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex sm:flex-wrap gap-1.5 overflow-x-auto sm:overflow-visible pb-1 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                       {REVIEW_HELPER_CHIPS.map((chip) => {
                         const text = isTh ? chip.th : chip.en;
                         const isAdded = comment.includes(text);
@@ -608,7 +608,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                                 setComment(next.slice(0, 1000));
                               }
                             }}
-                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium border transition-all cursor-pointer select-none ${
+                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 sm:py-1 text-xs font-medium border transition-all cursor-pointer select-none whitespace-nowrap flex-shrink-0 ${
                               isAdded
                                 ? "bg-emerald-50 border-[#1DA58C] text-[#178a74]"
                                 : "bg-slate-50 border-slate-200 text-slate-600 hover:border-[#1DA58C]/60 hover:bg-emerald-50/40"
@@ -633,7 +633,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                         ? "เล่าประสบการณ์ความตรงเวลา สภาพรถ หรือบริการของคนขับ..."
                         : "Share about punctuality, car cleanliness, or driver service..."
                     }
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#1DA58C] focus:ring-2 focus:ring-[#1DA58C]/15"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 sm:px-4 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#1DA58C] focus:ring-2 focus:ring-[#1DA58C]/15"
                   />
                 </div>
 
@@ -647,7 +647,7 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full flex items-center justify-center gap-2 bg-[#1DA58C] hover:bg-[#178a74] disabled:opacity-60 text-white font-bold text-sm py-3 rounded-xl transition-all shadow-md cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 bg-[#1DA58C] hover:bg-[#178a74] disabled:opacity-60 text-white font-bold text-base sm:text-sm py-3.5 sm:py-3 rounded-xl transition-all shadow-md cursor-pointer active:scale-[0.99]"
                 >
                   <Send className="w-4 h-4" />
                   {submitting
