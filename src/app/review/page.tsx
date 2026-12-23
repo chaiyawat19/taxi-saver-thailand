@@ -2,11 +2,35 @@ import type { Metadata } from "next";
 import ReviewPageClient from "./ReviewPageClient";
 
 export const metadata: Metadata = {
-  title: "Customer Review | Taxi Saver Thailand",
+  title: "Rate Your Ride ⭐ | Taxi Saver Thailand",
   description:
-    "Share your travel experience with Taxi Saver Thailand. Rate your ride and leave a review.",
+    "Thank you for riding with Taxi Saver Thailand! Tap here to rate your trip (1–5 stars) and share your feedback.",
   alternates: {
     canonical: "/review",
+  },
+  openGraph: {
+    title: "Rate Your Ride ⭐ | Taxi Saver Thailand",
+    description:
+      "Thank you for riding with Taxi Saver Thailand! Tap here to rate your trip (1–5 stars) and share your feedback.",
+    url: "https://taxisaverthailand.com/review",
+    siteName: "Taxi Saver Thailand",
+    images: [
+      {
+        url: "/images/og-share.jpg",
+        width: 1200,
+        height: 675,
+        alt: "Rate Your Ride with Taxi Saver Thailand",
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Rate Your Ride ⭐ | Taxi Saver Thailand",
+    description:
+      "Thank you for riding with Taxi Saver Thailand! Tap here to rate your trip (1–5 stars) and share your feedback.",
+    images: ["/images/og-share.jpg"],
   },
 };
 
