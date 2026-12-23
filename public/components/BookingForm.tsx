@@ -100,9 +100,9 @@ const VEHICLE_LIMITS: Record<
 };
 
 const SEDAN_SIZES: { id: VehicleType; label: string; descTh: string; descEn: string }[] = [
-  { id: "sedan_s", label: "S", descTh: "1–2 ท่าน · 2 ใหญ่ 2 เล็ก", descEn: "1–2 pax · 2L + 2S bags" },
-  { id: "sedan_m", label: "M", descTh: "1–3 ท่าน · 3 ใหญ่ 3 เล็ก", descEn: "1–3 pax · 3L + 3S bags" },
-  { id: "sedan_l", label: "L", descTh: "1–3 ท่าน · 3 ใหญ่ 3 เล็ก", descEn: "1–3 pax · 3L + 3S bags" },
+  { id: "sedan_s", label: "S", descTh: "ประหยัด · 1–2 ท่าน", descEn: "Economy · 1–2 pax" },
+  { id: "sedan_m", label: "M", descTh: "คอมฟอร์ต · 1–3 ท่าน", descEn: "Comfort · 1–3 pax" },
+  { id: "sedan_l", label: "L", descTh: "ผู้บริหาร · 1–3 ท่าน", descEn: "Executive · 1–3 pax" },
 ];
 
 const PREDEFINED_COUNTRY_CODES = [
