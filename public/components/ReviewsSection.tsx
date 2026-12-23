@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Star,
   Send,
@@ -10,6 +10,8 @@ import {
   AlertCircle,
   Quote,
   ShieldCheck,
+  X,
+  ChevronDown,
 } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 
@@ -75,6 +77,11 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
   const [totalCount, setTotalCount] = useState<number>(0);
   const [loadingReviews, setLoadingReviews] = useState<boolean>(!formOnly && Boolean(REVIEWS_API_URL));
 
+  // View all modal state
+  const [showAllModal, setShowAllModal] = useState<boolean>(false);
+  const [starFilter, setStarFilter] = useState<number | null>(null);
+  const [visibleCount, setVisibleCount] = useState<number>(10);
+
   // Form state
   const [rating, setRating] = useState<number>(5);
   const [hoverRating, setHoverRating] = useState<number>(0);
@@ -84,6 +91,15 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string>("");
+
+  useEffect(() => {
+    if (!showAllModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowAllModal(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showAllModal]);
 
   useEffect(() => {
     if (formOnly || !REVIEWS_API_URL) {
@@ -198,15 +214,19 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
 
   const activeRating = hoverRating || rating;
 
-  // Build enough cards per track half so infinite loop never leaves an empty gap
+  // Cap marquee at latest 15 reviews so animation stays fast & smooth even with many reviews
+  const marqueeSource = reviews.slice(0, 15);
   const marqueeHalf: ReviewItem[] = [];
-  if (reviews.length > 0) {
+  if (marqueeSource.length > 0) {
     const minCardsPerHalf = 6;
     while (marqueeHalf.length < minCardsPerHalf) {
-      marqueeHalf.push(...reviews);
+      marqueeHalf.push(...marqueeSource);
     }
   }
   const marqueeDurationSec = Math.max(24, marqueeHalf.length * 5);
+
+  const filteredReviews =
+    starFilter === null ? reviews : reviews.filter((r) => r.rating === starFilter);
 
   const renderReviewCard = (rev: ReviewItem, keyPrefix: string, idx: number) => (
     <div
@@ -371,6 +391,27 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
                     {marqueeHalf.map((rev, idx) => renderReviewCard(rev, "b", idx))}
                   </div>
                 </div>
+              </div>
+            )}
+
+            {!loadingReviews && reviews.length > 0 && (
+              <div className="mt-6 flex justify-center px-6">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStarFilter(null);
+                    setVisibleCount(10);
+                    setShowAllModal(true);
+                  }}
+                  className="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-all cursor-pointer shadow-lg hover:scale-[1.02] active:scale-[0.98]"
+                >
+                  <MessageSquareQuote className="w-4 h-4 text-emerald-300" />
+                  <span>
+                    {isTh
+                      ? `ดูรีวิวทั้งหมด (${totalCount})`
+                      : `View All Reviews (${totalCount})`}
+                  </span>
+                </button>
               </div>
             )}
           </div>
@@ -597,6 +638,177 @@ export default function ReviewsSection({ formOnly = false }: { formOnly?: boolea
           </motion.div>
         </div>
       </div>
+
+      {/* All Reviews Modal */}
+      <AnimatePresence>
+        {showAllModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShowAllModal(false)}
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-slate-950/75 backdrop-blur-md"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-4xl max-h-[85vh] bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"
+            >
+              {/* Modal Header */}
+              <div className="flex items-center justify-between gap-4 px-6 py-5 border-b border-slate-100 bg-slate-50/70">
+                <div>
+                  <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+                    {isTh ? "รีวิวจากลูกค้าทั้งหมด" : "All Customer Reviews"}
+                  </h3>
+                  <div className="flex items-center gap-2 mt-1">
+                    <div className="flex items-center gap-0.5">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <Star
+                          key={star}
+                          className={`w-4 h-4 ${
+                            star <= Math.round(averageRating)
+                              ? "fill-amber-400 text-amber-400"
+                              : "text-slate-200"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-sm font-extrabold text-slate-800">
+                      {averageRating.toFixed(1)}
+                    </span>
+                    <span className="text-xs text-slate-500">
+                      ({totalCount} {isTh ? "รีวิว" : totalCount === 1 ? "review" : "reviews"})
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowAllModal(false)}
+                  aria-label="Close"
+                  className="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Star Filter Bar */}
+              <div className="flex flex-wrap items-center gap-2 px-6 py-3.5 border-b border-slate-100 bg-white">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStarFilter(null);
+                    setVisibleCount(10);
+                  }}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                    starFilter === null
+                      ? "bg-[#1DA58C] text-white border-[#1DA58C]"
+                      : "bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300"
+                  }`}
+                >
+                  {isTh ? `ทั้งหมด (${reviews.length})` : `All (${reviews.length})`}
+                </button>
+                {[5, 4, 3, 2, 1].map((star) => {
+                  const count = reviews.filter((r) => r.rating === star).length;
+                  if (count === 0) return null;
+                  return (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => {
+                        setStarFilter(star);
+                        setVisibleCount(10);
+                      }}
+                      className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                        starFilter === star
+                          ? "bg-amber-50 text-amber-800 border-amber-400"
+                          : "bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300"
+                      }`}
+                    >
+                      <span>{star}</span>
+                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                      <span>({count})</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Modal Body */}
+              <div className="flex-1 overflow-y-auto p-6 bg-slate-50/50">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {filteredReviews.slice(0, visibleCount).map((rev) => (
+                    <div
+                      key={`modal-${rev.id}`}
+                      className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between gap-4"
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-0.5">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <Star
+                                key={star}
+                                className={`w-4 h-4 ${
+                                  star <= rev.rating
+                                    ? "fill-amber-400 text-amber-400"
+                                    : "text-slate-200"
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <Quote className="w-4 h-4 text-[#1DA58C]/30" />
+                        </div>
+                        <p className="text-slate-700 text-sm leading-relaxed">
+                          &ldquo;{rev.comment}&rdquo;
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div
+                            className={`w-8 h-8 rounded-full bg-gradient-to-br ${getAvatarGradient(rev.name)} flex items-center justify-center text-white text-xs font-extrabold flex-shrink-0`}
+                          >
+                            {getInitials(rev.name)}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-bold text-slate-800 text-xs sm:text-sm truncate">
+                              {rev.name}
+                            </p>
+                            <p className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600">
+                              <ShieldCheck className="w-3 h-3" />
+                              {isTh ? "ผู้เดินทางจริง" : "Verified Rider"}
+                            </p>
+                          </div>
+                        </div>
+                        {rev.createdAt && (
+                          <span className="text-[11px] text-slate-400 flex-shrink-0">
+                            {formatReviewDate(rev.createdAt, isTh)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {filteredReviews.length > visibleCount && (
+                  <div className="mt-6 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((c) => c + 10)}
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-bold shadow-xs transition-all cursor-pointer"
+                    >
+                      <span>{isTh ? "โหลดรีวิวเพิ่มเติม" : "Load More Reviews"}</span>
+                      <ChevronDown className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
